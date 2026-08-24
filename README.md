@@ -1,6 +1,6 @@
 # Classical simulability of the 127-qubit kicked-Ising circuit
 
-BlueQubit take-home: reproduce the Floquet kicked-Ising dynamics from Kim et
+Repository to reproduce the Floquet kicked-Ising dynamics from Kim et
 al. 2023 (*Nature* 618, 500 — "Evidence for the utility of quantum computing
 before fault tolerance") classically, and find the largest Trotter step
 count T reproducible to within 2% absolute error, using modest compute,

@@ -15,9 +15,10 @@ well, so the functional form isn't pinned down, but the growth itself is).
 This isn't just a curve fit: the same error is provably bounded by, and
 empirically well-predicted by, the cumulative Pauli coefficient weight
 truncation forces the algorithm to discard (zero violations of the bound
-across 2,499 data points — see `src/mechanism.py`). See
-`report/arxiv_submission.tex` (or `report/report.pdf`) for the full
-writeup, plots, and reasoning.
+across 2,499 data points — see `src/mechanism.py`). The full writeup with
+plots and reasoning is kept as a local, unpublished manuscript draft (not
+part of this public repo); `src/analysis.py` and `src/mechanism.py` print
+the same numbers this summary is drawn from.
 
 ## Setup
 
@@ -110,7 +111,8 @@ pip install -r requirements.txt
   stabilizer-vs-exact at the Clifford points. Run with `pytest tests/`
   (36 tests).
 - `results/` — sweep output (JSON) and figures (`results/figures/`).
-- `report/` — report source (`report.html`) and rendered PDF.
+- `report/` — manuscript draft and report source. Kept local-only
+  (gitignored, not pushed to this public repo).
 
 ## Reproducing
 
@@ -151,10 +153,3 @@ being killed during development — a real instance of the exact
 tractability cliff the module's docstring describes. Tests are capped at
 T=4 deliberately; don't raise it without checking lightcone size first via
 `exact_sim.lightcone_qubits`.
-
-To regenerate the PDF report from `report/report.html`:
-
-```
-pip install weasyprint
-python3 -m weasyprint report/report.html report/report.pdf
-```

@@ -42,6 +42,19 @@ def build_mps_table() -> dict:
         for T, v in zip(r["t_values"], r["expval"]):
             table[th][chi][T] = v
 
+    # chi=128 tier run on BlueQubit's mps.gpu backend instead of local Aer
+    # (see chi128_bluequbit_sweep.py) -- flat list of {theta_h, T, chi,
+    # expval} rows, one job per point, rather than the coarse/fine format's
+    # one-row-per-theta-with-a-T-list (local Aer sweeps batch several T
+    # values from one circuit build; each BlueQubit job is a single
+    # standalone submission, so there's no list to unpack here).
+    bq_path = RESULTS_DIR / "mps_chi128_bluequbit_q62.json"
+    if bq_path.exists():
+        for r in json.loads(bq_path.read_text()):
+            th = round(r["theta_h"], 4)
+            table.setdefault(th, {}).setdefault(r["chi"], {})
+            table[th][r["chi"]][r["T"]] = r["expval"]
+
     edges = heavy_hex_edges()
     all_T = sorted({T for th_d in table.values() for chi_d in th_d.values() for T in chi_d})
     for th in THETA_H_GRID:
@@ -58,6 +71,10 @@ def build_mps_table() -> dict:
 
 def build_pp_table() -> dict:
     pp = json.loads((RESULTS_DIR / "pauli_prop_q62.json").read_text())
+    for extra_name in ("pauli_prop_budgets_q62.json", "pauli_prop_budgets2_q62.json"):
+        extra_path = RESULTS_DIR / extra_name
+        if extra_path.exists():
+            pp = pp + json.loads(extra_path.read_text())
     table: dict = {}
     for r in pp:
         th = round(r["theta_h"], 4)

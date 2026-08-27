@@ -10,7 +10,14 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from analysis import ERROR_TOLERANCE, determine_T_star, worst_case_error_per_T
+from analysis import (
+    ERROR_TOLERANCE,
+    available_tiers,
+    determine_T_star,
+    fit_log_scaling,
+    resource_scaling_curve,
+    worst_case_error_per_T,
+)
 from consolidate import build_mps_table, build_pp_table
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
@@ -114,6 +121,102 @@ def fig_chi_convergence_pi4():
     plt.close(fig)
 
 
+def fig_tc_vs_budget(pp_table, mps_table):
+    """T_c(B) traced across budget tiers for both independent methods
+    (each tier compared against its best-available reference tier, not its
+    adjacent neighbor -- see resource_scaling_curve docstring for why), with
+    a fitted T_c ~ a*ln(B) + b overlaid on the non-censored Pauli-propagation
+    points -- this is the resource-scaling result, not a restated
+    single-point T*. Right-censored points (error never exceeded tolerance
+    within the tested T range, so T_c is a lower bound, not a measurement)
+    are drawn as upward-pointing triangles to distinguish them from real
+    crossings."""
+    pp_tiers = available_tiers(pp_table)
+    mps_tiers = available_tiers(mps_table)
+    pp_curve = resource_scaling_curve(pp_table, pp_tiers)
+    mps_curve = resource_scaling_curve(mps_table, mps_tiers)
+    pp_fit = fit_log_scaling(pp_curve)
+
+    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.4))
+
+    b_clean = [(b, t) for b, t, c in pp_curve if not c]
+    b_cens = [(b, t) for b, t, c in pp_curve if c]
+    if b_clean:
+        axes[0].plot(*zip(*b_clean), "o", label="$T_c$ (vs best-available reference)")
+    if b_cens:
+        axes[0].plot(*zip(*b_cens), "^", color="gray", label="$T_c$ (right-censored, lower bound)")
+    if pp_fit:
+        a, b0, r2 = pp_fit
+        all_b = [b for b, _, _ in pp_curve]
+        xs = np.geomspace(min(all_b), max(all_b), 100)
+        axes[0].plot(xs, a * np.log(xs) + b0, "--", color="crimson", label=fr"fit ($R^2$={r2:.2f}): $a$={a:.2f}, $b$={b0:.2f}")
+    axes[0].set_xscale("log")
+    axes[0].set_xlabel(r"Pauli-propagation term cap $B$")
+    axes[0].set_ylabel(r"$T_c(B,\varepsilon{=}0.02)$")
+    axes[0].set_title("Sparse Pauli propagation")
+    axes[0].legend(fontsize=6.5)
+
+    c_clean = [(c, t) for c, t, cens in mps_curve if not cens]
+    c_cens = [(c, t) for c, t, cens in mps_curve if cens]
+    if c_clean:
+        axes[1].plot(*zip(*c_clean), "s", color="darkorange", label=r"$T_c$ (vs best-available reference)")
+    if c_cens:
+        axes[1].plot(*zip(*c_cens), "^", color="gray", label="$T_c$ (right-censored)")
+    axes[1].set_xscale("log", base=2)
+    axes[1].set_xlabel(r"MPS bond dimension $\chi$")
+    axes[1].set_title("MPS (cross-check)")
+    axes[1].legend(fontsize=6.5)
+
+    fig.suptitle(r"Resource-scaling frontier $T_c(B,\varepsilon{=}0.02)$", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "tc_vs_budget.png")
+    plt.close(fig)
+    return pp_curve, mps_curve, pp_fit
+
+
+def fig_mechanism(pp_table):
+    """dropped_mass vs. self-consistency error, log-log, colored by T --
+    shows the per-T power-law structure found in mechanism.py (strong
+    within a fixed T, weaker when naively pooled across T), plus the
+    rigorous triangle-inequality bound err <= dropped_mass + dropped_mass_ref
+    (drawn as the y=x line, exact when the reference tier's own dropped
+    mass is negligible, which holds through the T range shown here)."""
+    from mechanism import _collect_triples, _load_raw_pp, build_dropped_mass_table, fit_pooled_and_per_T
+    from analysis import available_tiers
+
+    raw = _load_raw_pp()
+    dm_table = build_dropped_mass_table(raw)
+    pp_tiers = available_tiers(pp_table)
+    rows = _collect_triples(pp_table, dm_table, pp_tiers)
+    fit_result = fit_pooled_and_per_T(rows)
+
+    fig, ax = plt.subplots(figsize=(5.5, 4.2))
+    show_T = [5, 7, 9, 12, 17, 20]
+    cmap = plt.cm.viridis
+    for i, T in enumerate(show_T):
+        pts = [r for r in fit_result["rows"] if r["T"] == T]
+        if not pts:
+            continue
+        dm = np.array([p["dm_b"] for p in pts])
+        err = np.array([p["err"] for p in pts])
+        color = cmap(i / max(1, len(show_T) - 1))
+        ax.scatter(dm, err, s=10, color=color, alpha=0.6, label=f"T={T}")
+
+    xs = np.geomspace(1e-4, 1.0, 50)
+    ax.plot(xs, xs, "k--", linewidth=1, label=r"$err=$dropped mass (bound)")
+
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("cumulative dropped Pauli-weight mass")
+    ax.set_ylabel("self-consistency error (vs. best-available reference)")
+    ax.set_title("Error is explained by discarded operator weight,\nnot budget directly")
+    ax.legend(fontsize=7, ncol=2)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "mechanism.png")
+    plt.close(fig)
+    return fit_result
+
+
 if __name__ == "__main__":
     mps_table = build_mps_table()
     pp_table = build_pp_table()
@@ -121,4 +224,9 @@ if __name__ == "__main__":
     T_star = fig_error_vs_T(mps_table)
     fig_pp_resource_cost(pp_table)
     fig_chi_convergence_pi4()
+    pp_curve, mps_curve, pp_fit = fig_tc_vs_budget(pp_table, mps_table)
+    fig_mechanism(pp_table)
     print(f"Figures written to {FIG_DIR}, T*={T_star}")
+    print(f"PP T_c(B) curve: {pp_curve}")
+    print(f"MPS T_c(chi) curve: {mps_curve}")
+    print(f"PP fit T_c ~ a*ln(B)+b: {pp_fit}")

@@ -6,8 +6,18 @@ before fault tolerance") classically, and find the largest Trotter step
 count T reproducible to within 2% absolute error, using modest compute,
 across the RX-angle range used in the paper.
 
-**Answer: T\* = 4.** See `report/report.pdf` for the full writeup, plots,
-and reasoning.
+**Answer: T\* = 4 at a modest single-workstation budget** ($\chi\le64$,
+Pauli-term cap $\sim10^5$–$10^6$), **and $T_c$ grows slowly and monotonically
+with the resource budget** as that budget is scaled up across 14 non-censored
+tiers spanning nearly two orders of magnitude (log-linear fit $R^2=0.81$,
+bootstrap 95% CI on the slope $[0.81,1.58]$; a power law fits comparably
+well, so the functional form isn't pinned down, but the growth itself is).
+This isn't just a curve fit: the same error is provably bounded by, and
+empirically well-predicted by, the cumulative Pauli coefficient weight
+truncation forces the algorithm to discard (zero violations of the bound
+across 2,499 data points — see `src/mechanism.py`). See
+`report/arxiv_submission.tex` (or `report/report.pdf`) for the full
+writeup, plots, and reasoning.
 
 ## Setup
 
@@ -32,6 +42,34 @@ pip install -r requirements.txt
 - `src/sweep.py` — runs the theta_h x T x resource-budget sweep for both
   methods (parallelized across theta_h). Produces `results/pauli_prop_q62.json`
   and `results/mps_q62.json`.
+- `src/budget_sweep.py` — extra sparse-Pauli-propagation term-cap tiers
+  (5e3, 1e4, 5e4, 2e5, 1e6) beyond `sweep.py`'s coarse grid, for the
+  resource-scaling curve in the report. Produces
+  `results/pauli_prop_budgets_q62.json`.
+- `src/budget_sweep_2.py` — a second, denser round of term-cap tiers (2e3
+  to 3.5e5, all below the ~B^3 cost cliff discovered between 500k and 1M)
+  to strengthen the T_c(B) fit from 6 to 14 non-censored points. Produces
+  `results/pauli_prop_budgets2_q62.json`.
+- `src/mechanism.py` — tests whether T_c(B) is explained by a measurable
+  quantity rather than being a bare fit: falsifies the naive
+  "raw-term-count-crosses-B" hypothesis, proves and verifies the bound
+  `err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)` from the
+  propagation rules, and fits the empirical error-vs-dropped-mass
+  relationship (both pooled and per-T).
+- `src/ground_truth_check.py` — targeted BlueQubit `mps.gpu` chi=512 runs
+  at the specific (theta, T) points that determine the T_c=6/T_c=8
+  crossings, as an independent (non-self-consistency) accuracy reference.
+  Hard cost cap; requires `BLUEQUBIT_API_TOKEN`. Produces
+  `results/ground_truth_chi512_q62.json`.
+- `src/chi128_bluequbit_sweep.py` — the chi=128 MPS tier for the same
+  resource-scaling curve, run on BlueQubit's `mps.gpu` device rather than
+  local Aer (local Aer's per-point runtime was growing too fast with chi
+  to cover the full angle sweep at this tier in reasonable time). T-ordered
+  (cheapest first) with a hard cost cap so a bad estimate can't run away;
+  requires `pip install bluequbit` and `BLUEQUBIT_API_TOKEN` in the
+  environment (never written to a file). Produces
+  `results/mps_chi128_bluequbit_q62.json`. Stops at T=10: T=12's
+  114-qubit light cone exceeds BlueQubit's 98-qubit MPS limit.
 - `src/fine_sweep.py` / `src/fine_sweep_retry.py` — a denser T=1..10 MPS
   sweep at chi=16/32/64 run after the coarse sweep showed the interesting
   behavior happens earlier than the coarse T grid could resolve; the retry
@@ -48,7 +86,14 @@ pip install -r requirements.txt
   unrecoverable and how they were substituted.
 - `src/analysis.py` — turns the consolidated table into the T*
   determination (chi=64-vs-chi=32 self-consistency, worst case over the
-  full theta_h grid).
+  full theta_h grid), plus the resource-scaling curve
+  (`resource_scaling_curve`, `fit_log_scaling`, `fit_power_law`,
+  `compare_log_vs_power_law`, `bootstrap_scaling_fit`,
+  `epsilon_sensitivity`): T_c at every resource tier compared against its
+  method's best-available reference tier, a T_c ~ a*ln(B) + b fit over the
+  non-right-censored points, an AICc comparison against a power-law
+  alternative, bootstrap confidence intervals (resampling theta_h), and a
+  sensitivity check across tolerance values.
 - `src/make_plots.py` — generates the report's figures.
 - `src/bluequbit_extended.py` — optional extended validation: pushes the
   theta_h=pi/4 bond-dimension spot check (Fig. 4) out to chi=256/512/1024
@@ -75,9 +120,20 @@ python3 src/sweep.py --method both                 # coarse theta x T x budget s
 python3 src/fine_sweep.py                            # dense T=1..10 MPS sweep
 python3 src/fine_sweep_retry.py                        # backfill any crashed points (rerun until 0 missing)
 python3 src/secondary_check.py                           # robustness check on other qubits
-python3 src/analysis.py                                   # prints T* and the error table
-python3 src/make_plots.py                                  # regenerates results/figures/*.png
+python3 src/budget_sweep.py                              # extra PP term-cap tiers for the scaling curve
+python3 src/budget_sweep_2.py                              # denser round of PP term-cap tiers (2e3-3.5e5)
+BLUEQUBIT_API_TOKEN=... python3 src/chi128_bluequbit_sweep.py  # chi=128 tier (costs ~$35 in BlueQubit credits)
+BLUEQUBIT_API_TOKEN=... python3 src/ground_truth_check.py      # targeted chi=512 ground-truth points (costs ~$5-15)
+python3 src/mechanism.py                                    # tests/verifies the dropped-mass mechanism
+python3 src/analysis.py                                      # prints T*, the error table, and the T_c(B) scaling fit
+python3 src/make_plots.py                                     # regenerates results/figures/*.png
 ```
+
+Note: `requirements.txt`'s pinned versions (numpy 1.26.4, qiskit-aer 0.17.1)
+predate Python 3.14 wheel support. If your `python3`/venv resolves to 3.14,
+`pip install -r requirements.txt` will silently fail to install anything
+importable — use a 3.10-3.12 interpreter instead (this repo's own
+development environment was Anaconda's Python 3.10).
 
 Note: Qiskit Aer's `matrix_product_state` backend proved unreliable under
 high process concurrency in this qiskit-aer version (0.17.2) — it can

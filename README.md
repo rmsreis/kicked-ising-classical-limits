@@ -160,3 +160,7 @@ being killed during development — a real instance of the exact
 tractability cliff the module's docstring describes. Tests are capped at
 T=4 deliberately; don't raise it without checking lightcone size first via
 `exact_sim.lightcone_qubits`.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Roberto Reis.

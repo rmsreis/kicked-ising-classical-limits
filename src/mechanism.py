@@ -119,15 +119,10 @@ def _collect_triples(pp_table: dict, dropped_mass_table: dict, pp_tiers: list) -
 
 
 def verify_error_bound(rows: list[dict]) -> dict:
-    """err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref) is a provable
-    consequence of the Heisenberg-picture propagation, not a fit: dropping a
-    Pauli term of coefficient c changes the T-step expectation value by at
-    most |c| (since |<0|P|0>|<=1 for any Pauli string P), so the total
-    perturbation from all dropped terms up to step T is bounded by the
-    cumulative dropped coefficient mass; applying this to both the B-tier
-    and the reference-tier trajectories and using the triangle inequality on
-    their difference gives the sum of the two. Checked here against every
-    collected triple -- report whether it actually holds, not assumed."""
+    """Empirical check of err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref).
+    Not a proven bound: later RX layers can amplify the l1 mass of a
+    discarded string, so the additive argument fails. The check is also
+    trivially satisfied wherever the right-hand side exceeds 2."""
     violations = 0
     worst_margin = float("inf")
     for row in rows:
@@ -201,7 +196,7 @@ if __name__ == "__main__":
 
     rows = _collect_triples(pp_table, dropped_mass_table, pp_tiers)
 
-    print("\nRigorous bound: err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)")
+    print("\nEmpirical envelope (not a proven bound): err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)")
     bound_result = verify_error_bound(rows)
     print(f"  checked {bound_result['n_checked']} triples, {bound_result['violations']} violations")
     print(f"  worst margin (bound - err, should be >= 0): {bound_result['worst_margin']:.3e}")

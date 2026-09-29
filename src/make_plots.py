@@ -24,20 +24,54 @@ RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
 FIG_DIR = RESULTS_DIR / "figures"
 FIG_DIR.mkdir(exist_ok=True)
 
-plt.rcParams.update({"font.size": 10, "figure.dpi": 150})
+# Publication style: Times New Roman throughout (text and, via the STIX
+# mathtext fontset, math -- STIX is metric-compatible with Times so labels
+# like $\theta_h$ don't visually clash with the surrounding serif text).
+# No in-plot titles -- panel content is identified by (a)/(b)/... labels
+# instead, with the descriptive text moved into the LaTeX caption, which is
+# the convention this journal (and APS journals generally) expects.
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Times"],
+    "mathtext.fontset": "stix",
+    "font.size": 11,
+    "axes.titlesize": 11,
+    "axes.labelsize": 11,
+    "xtick.labelsize": 9.5,
+    "ytick.labelsize": 9.5,
+    "legend.fontsize": 8.5,
+    "axes.linewidth": 0.8,
+    "xtick.major.width": 0.8,
+    "ytick.major.width": 0.8,
+    "lines.linewidth": 1.3,
+    "lines.markersize": 5,
+    "figure.dpi": 150,
+    "savefig.dpi": 400,
+    "savefig.bbox": "tight",
+})
+
+
+def _panel_label(ax, label):
+    """Bold (a)/(b)/... panel label at the top-left, axes-fraction
+    coordinates -- the standard APS/PRX convention for identifying
+    sub-panels once in-plot titles are removed."""
+    ax.text(
+        -0.14, 1.05, label, transform=ax.transAxes,
+        fontsize=12, fontweight="bold", va="bottom", ha="right",
+    )
 
 
 def fig_expval_vs_theta(mps_table):
-    fig, ax = plt.subplots(figsize=(5.5, 3.6))
+    fig, ax = plt.subplots(figsize=(3.4, 3.0))
     thetas = sorted(mps_table)
     for T, style in [(1, "o-"), (4, "s-"), (10, "^-"), (24, "d-")]:
         ys = [mps_table[th][64].get(T, np.nan) for th in thetas]
-        ax.plot(thetas, ys, style, label=f"T={T}", markersize=4)
+        ax.plot(thetas, ys, style, label=f"$T={T}$", markersize=4)
     ax.set_xlabel(r"RX angle $\theta_h$ (rad)")
     ax.set_ylabel(r"$\langle Z_{62} \rangle$")
-    ax.set_title(r"$\langle Z_{62}\rangle$ vs $\theta_h$ ($\chi=64$, T$\geq$6 not converged)")
-    ax.legend(fontsize=8)
+    ax.legend(frameon=False)
     ax.set_xlim(0, np.pi / 2)
+    _panel_label(ax, "(a)")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "expval_vs_theta.png")
     plt.close(fig)
@@ -46,19 +80,22 @@ def fig_expval_vs_theta(mps_table):
 def fig_error_vs_T(mps_table):
     r6432 = worst_case_error_per_T(mps_table, 64, 32)
     r3216 = worst_case_error_per_T(mps_table, 32, 16)
-    fig, ax = plt.subplots(figsize=(5.5, 3.6))
+    fig, ax = plt.subplots(figsize=(3.4, 3.0))
     T1 = sorted(r6432["worst_err_per_T"])
     T2 = sorted(r3216["worst_err_per_T"])
-    ax.plot(T1, [r6432["worst_err_per_T"][t] for t in T1], "o-", label=r"$|\chi{=}64-\chi{=}32|$ (worst $\theta_h$)")
-    ax.plot(T2, [r3216["worst_err_per_T"][t] for t in T2], "s-", label=r"$|\chi{=}32-\chi{=}16|$ (worst $\theta_h$)")
-    ax.axhline(ERROR_TOLERANCE, color="crimson", linestyle="--", label="2% tolerance")
+    ax.plot(T1, [r6432["worst_err_per_T"][t] for t in T1], "o-", label=r"$|\chi{=}64-\chi{=}32|$")
+    ax.plot(T2, [r3216["worst_err_per_T"][t] for t in T2], "s-", label=r"$|\chi{=}32-\chi{=}16|$")
+    ax.axhline(ERROR_TOLERANCE, color="crimson", linestyle="--", label=r"$2\%$ tolerance")
     T_star = determine_T_star(r6432["worst_err_per_T"])
-    ax.axvline(T_star, color="gray", linestyle=":", label=f"T*={T_star}")
-    ax.set_xlabel("Trotter steps T")
-    ax.set_ylabel("worst-case absolute error over " + r"$\theta_h$ grid")
-    ax.set_title("MPS self-consistency error vs T")
-    ax.legend(fontsize=8)
+    ax.axvline(T_star, color="gray", linestyle=":", label=fr"last $T$ with $|\chi{{=}}64-\chi{{=}}32|\leq\varepsilon$")
+    ax.set_xlabel(r"Trotter steps $T$")
+    ax.set_ylabel("worst-case absolute gap")
     ax.set_yscale("log")
+    # Below the 2% line, right of T=5, the axes are empty; extending the
+    # bottom of the y-range gives the legend room there.
+    ax.set_ylim(bottom=0.003, top=0.12)
+    ax.legend(frameon=False, loc="lower right", fontsize=7)
+    _panel_label(ax, "(b)")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "error_vs_T.png")
     plt.close(fig)
@@ -69,21 +106,21 @@ def fig_pp_resource_cost(pp_table_raw):
     import json
 
     raw = json.loads((RESULTS_DIR / "pauli_prop_q62.json").read_text())
-    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.4))
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 3.0))
     thetas_to_show = [0.1963, 0.4909, 0.7854, 0.9817]
     for th in thetas_to_show:
         for r in raw:
             if abs(r["theta_h"] - th) < 1e-3 and r["budget_terms"] == 100000:
-                axes[0].plot(range(len(r["n_terms"])), r["n_terms"], label=fr"$\theta_h$={th:.2f}")
-                axes[1].plot(range(len(r["expval"])), r["expval"], label=fr"$\theta_h$={th:.2f}")
-    axes[0].set_xlabel("Trotter step T")
-    axes[0].set_ylabel("# Pauli terms retained")
-    axes[0].set_title("Pauli propagation term count\n(budget cap = 100,000)")
-    axes[0].legend(fontsize=7)
-    axes[1].set_xlabel("Trotter step T")
+                axes[0].plot(range(len(r["n_terms"])), r["n_terms"], label=fr"$\theta_h={th:.2f}$")
+                axes[1].plot(range(len(r["expval"])), r["expval"], label=fr"$\theta_h={th:.2f}$")
+    axes[0].set_xlabel(r"Trotter step $T$")
+    axes[0].set_ylabel("Pauli terms retained")
+    axes[0].legend(frameon=False, fontsize=7.5)
+    axes[1].set_xlabel(r"Trotter step $T$")
     axes[1].set_ylabel(r"$\langle Z_{62}\rangle$ estimate")
-    axes[1].set_title("Pauli propagation expectation value\n(budget cap = 100,000)")
-    axes[1].legend(fontsize=7)
+    axes[1].legend(frameon=False, fontsize=7.5)
+    _panel_label(axes[0], "(a)")
+    _panel_label(axes[1], "(b)")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "pp_resource_cost.png")
     plt.close(fig)
@@ -104,18 +141,18 @@ def fig_chi_convergence_pi4():
     aer_T6 = [0.5235, 0.50057, 0.49226]
     aer_T8 = [0.6465, 0.60845, 0.56323]
 
-    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.4), sharey=True)
-    for ax, T, aer_y in zip(axes, [6, 8], [aer_T6, aer_T8]):
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 3.0), sharey=True)
+    panel_letters = ["(c)", "(d)"]
+    for ax, T, aer_y, letter in zip(axes, [6, 8], [aer_T6, aer_T8], panel_letters):
         bq_chi = sorted(r["chi"] for r in bq if r["T"] == T)
         bq_y = [next(r["expval"] for r in bq if r["T"] == T and r["chi"] == c) for c in bq_chi]
         ax.plot(aer_chi, aer_y, "o-", label="local Aer CPU")
         ax.plot(bq_chi, bq_y, "s-", label="BlueQubit mps.gpu")
         ax.set_xscale("log", base=2)
         ax.set_xlabel(r"bond dimension $\chi$")
-        ax.set_title(f"T={T}")
-        ax.legend(fontsize=7.5)
+        ax.legend(frameon=False, fontsize=7.5)
+        _panel_label(ax, letter)
     axes[0].set_ylabel(r"$\langle Z_{62}\rangle$ estimate")
-    fig.suptitle(r"Bond-dimension convergence at $\theta_h=\pi/4$, two MPS implementations", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "chi_convergence_pi4.png")
     plt.close(fig)
@@ -137,37 +174,36 @@ def fig_tc_vs_budget(pp_table, mps_table):
     mps_curve = resource_scaling_curve(mps_table, mps_tiers)
     pp_fit = fit_log_scaling(pp_curve)
 
-    fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.4))
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 3.0))
 
     b_clean = [(b, t) for b, t, c in pp_curve if not c]
     b_cens = [(b, t) for b, t, c in pp_curve if c]
     if b_clean:
-        axes[0].plot(*zip(*b_clean), "o", label="$T_c$ (vs best-available reference)")
+        axes[0].plot(*zip(*b_clean), "o", label=r"$T_{\rm cons}$ (vs. $B{=}10^6$ tier)")
     if b_cens:
-        axes[0].plot(*zip(*b_cens), "^", color="gray", label="$T_c$ (right-censored, lower bound)")
+        axes[0].plot(*zip(*b_cens), "^", color="gray", label=r"$T_{\rm cons}$ (censored, lower bound)")
     if pp_fit:
         a, b0, r2 = pp_fit
         all_b = [b for b, _, _ in pp_curve]
         xs = np.geomspace(min(all_b), max(all_b), 100)
-        axes[0].plot(xs, a * np.log(xs) + b0, "--", color="crimson", label=fr"fit ($R^2$={r2:.2f}): $a$={a:.2f}, $b$={b0:.2f}")
+        axes[0].plot(xs, a * np.log(xs) + b0, "--", color="crimson", label=fr"fit: $a$={a:.2f}, $b$={b0:.2f}")
     axes[0].set_xscale("log")
     axes[0].set_xlabel(r"Pauli-propagation term cap $B$")
-    axes[0].set_ylabel(r"$T_c(B,\varepsilon{=}0.02)$")
-    axes[0].set_title("Sparse Pauli propagation")
-    axes[0].legend(fontsize=6.5)
+    axes[0].set_ylabel(r"$T_{\rm cons}(B,\varepsilon{=}0.02;B_{\rm ref})$")
+    axes[0].legend(frameon=False, fontsize=7)
+    _panel_label(axes[0], "(a)")
 
     c_clean = [(c, t) for c, t, cens in mps_curve if not cens]
     c_cens = [(c, t) for c, t, cens in mps_curve if cens]
     if c_clean:
-        axes[1].plot(*zip(*c_clean), "s", color="darkorange", label=r"$T_c$ (vs best-available reference)")
+        axes[1].plot(*zip(*c_clean), "s", color="darkorange", label=r"$T_{\rm cons}$ (vs. $\chi{=}128$ tier)")
     if c_cens:
-        axes[1].plot(*zip(*c_cens), "^", color="gray", label="$T_c$ (right-censored)")
+        axes[1].plot(*zip(*c_cens), "^", color="gray", label=r"$T_{\rm cons}$ (censored)")
     axes[1].set_xscale("log", base=2)
     axes[1].set_xlabel(r"MPS bond dimension $\chi$")
-    axes[1].set_title("MPS (cross-check)")
-    axes[1].legend(fontsize=6.5)
+    axes[1].legend(frameon=False, fontsize=7)
+    _panel_label(axes[1], "(b)")
 
-    fig.suptitle(r"Resource-scaling frontier $T_c(B,\varepsilon{=}0.02)$", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "tc_vs_budget.png")
     plt.close(fig)
@@ -178,9 +214,9 @@ def fig_mechanism(pp_table):
     """dropped_mass vs. self-consistency error, log-log, colored by T --
     shows the per-T power-law structure found in mechanism.py (strong
     within a fixed T, weaker when naively pooled across T), plus the
-    rigorous triangle-inequality bound err <= dropped_mass + dropped_mass_ref
-    (drawn as the y=x line, exact when the reference tier's own dropped
-    mass is negligible, which holds through the T range shown here)."""
+    the y=x line err = dropped_mass as an empirical envelope. It is not a
+    rigorous bound: later RX layers can amplify the l1 mass of a discarded
+    string, so the additive argument does not hold."""
     from mechanism import _collect_triples, _load_raw_pp, build_dropped_mass_table, fit_pooled_and_per_T
     from analysis import available_tiers
 
@@ -190,7 +226,7 @@ def fig_mechanism(pp_table):
     rows = _collect_triples(pp_table, dm_table, pp_tiers)
     fit_result = fit_pooled_and_per_T(rows)
 
-    fig, ax = plt.subplots(figsize=(5.5, 4.2))
+    fig, ax = plt.subplots(figsize=(4.6, 3.6))
     show_T = [5, 7, 9, 12, 17, 20]
     cmap = plt.cm.viridis
     for i, T in enumerate(show_T):
@@ -200,17 +236,16 @@ def fig_mechanism(pp_table):
         dm = np.array([p["dm_b"] for p in pts])
         err = np.array([p["err"] for p in pts])
         color = cmap(i / max(1, len(show_T) - 1))
-        ax.scatter(dm, err, s=10, color=color, alpha=0.6, label=f"T={T}")
+        ax.scatter(dm, err, s=10, color=color, alpha=0.7, label=fr"$T={T}$")
 
     xs = np.geomspace(1e-4, 1.0, 50)
-    ax.plot(xs, xs, "k--", linewidth=1, label=r"$err=$dropped mass (bound)")
+    ax.plot(xs, xs, "k--", linewidth=1, label="err = dropped mass\n(empirical envelope, not a bound)")
 
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel("cumulative dropped Pauli-weight mass")
-    ax.set_ylabel("self-consistency error (vs. best-available reference)")
-    ax.set_title("Error is explained by discarded operator weight,\nnot budget directly")
-    ax.legend(fontsize=7, ncol=2)
+    ax.set_ylabel("self-consistency error")
+    ax.legend(frameon=False, fontsize=7.5, ncol=2, loc="lower right")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "mechanism.png")
     plt.close(fig)

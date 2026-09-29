@@ -1,0 +1,12 @@
+[
+ {
+  "theta_h": 1.1780972450961724,
+  "T": 6,
+  "chi": 512,
+  "device": "mps.cpu",
+  "expval": 0.08559,
+  "cost": 0.0,
+  "wall_s": 696,
+  "note": "diagnostic: BlueQubit CPU backend vs mps.gpu (0.0856) vs local Aer (0.05314) at the same nominal chi"
+ }
+]

@@ -60,13 +60,23 @@ def pauli_z_string(n: int, local_qubit: int) -> str:
 
 
 if __name__ == "__main__":
+    # `--full-grid T` checks every interior angle at depth T (the Clifford
+    # endpoints are exact) and writes to its own file, so the original
+    # 9-point results are never overwritten. Reruns skip points already saved.
+    if len(sys.argv) == 3 and sys.argv[1] == "--full-grid":
+        grid_T = int(sys.argv[2])
+        POINTS = [(i, grid_T) for i in range(1, len(THETA_H_GRID) - 1)]
+        OUT_PATH = RESULTS_DIR / f"ground_truth_chi512_T{grid_T}_grid_q62.json"
+
     if "BLUEQUBIT_API_TOKEN" not in os.environ:
         sys.exit("Set BLUEQUBIT_API_TOKEN in the environment first.")
 
     client = bluequbit.init()
     edges = heavy_hex_edges()
-    results = []
-    total_cost = 0.0
+    results = json.loads(OUT_PATH.read_text()) if OUT_PATH.exists() else []
+    done = {(round(r["theta_h"], 4), r["T"]) for r in results}
+    POINTS = [(i, T) for i, T in POINTS if (round(float(THETA_H_GRID[i]), 4), T) not in done]
+    total_cost = sum(r.get("cost", 0.0) for r in results)
 
     for theta_idx, T in POINTS:
         theta_h = float(THETA_H_GRID[theta_idx])

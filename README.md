@@ -95,7 +95,14 @@ pip install -r requirements.txt
   non-right-censored points, an AICc comparison against a power-law
   alternative, bootstrap confidence intervals (resampling theta_h), and a
   sensitivity check across tolerance values.
-- `src/make_plots.py` — generates the report's figures.
+- `src/make_plots.py` — generates the report's figures (Times New Roman,
+  panel-lettered, no in-plot titles — captions carry that in the manuscript).
+- `notebooks/generate_figures.ipynb` — interactive wrapper around
+  `src/make_plots.py`: builds the consolidated tables, calls each `fig_*`
+  function, and displays the resulting PNG inline per cell. Reuses the
+  plotting functions rather than duplicating them, so it can't drift from
+  the script; run it after any change to `results/*.json` or to
+  `make_plots.py` to regenerate and preview every figure.
 - `src/bluequbit_extended.py` — optional extended validation: pushes the
   theta_h=pi/4 bond-dimension spot check (Fig. 4) out to chi=256/512/1024
   on BlueQubit's `mps.gpu` device (real GPU credits — the 6-job run used

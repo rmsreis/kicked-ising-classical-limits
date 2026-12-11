@@ -1,0 +1,5 @@
+[BQ-PYTHON-SDK][WARNING] - Beta version 0.18.11b1 of BlueQubit Python SDK is being used.
+[BQ-PYTHON-SDK][INFO] - There is a newer version of BlueQubit Python SDK available on PyPI. We recommend upgrading. Run 'pip install --upgrade bluequbit' to upgrade from your version 0.18.11b1 to 0.18.12b1.
+[BQ-PYTHON-SDK][INFO] - Submitted: Job ID: xw56gAWTUFWVBltD, name: mps.cpu_T6_th1.1781_chi1024, device: mps.cpu, run status: PENDING, created on: 2026-09-26 01:01:23 UTC, estimated runtime: 30779100 ms, estimated cost: $0.00, num qubits: 40, shots: 1024
+[BQ-PYTHON-SDK][INFO] - Status changed: Job ID: xw56gAWTUFWVBltD. From PENDING to RUNNING.
+{"device": "mps.cpu", "theta_h": 1.1780972450961724, "T": 6, "chi": 1024, "n_lightcone_qubits": 40, "expval": 0.06726688285528605, "cost": 0.0, "wall_s": 3308.1161909103394}

@@ -6,19 +6,39 @@ before fault tolerance") classically, and find the largest Trotter step
 count T reproducible to within 2% absolute error, using modest compute,
 across the RX-angle range used in the paper.
 
-**Answer: T\* = 4 at a modest single-workstation budget** ($\chi\le64$,
-Pauli-term cap $\sim10^5$–$10^6$), **and $T_c$ grows slowly and monotonically
-with the resource budget** as that budget is scaled up across 14 non-censored
-tiers spanning nearly two orders of magnitude (log-linear fit $R^2=0.81$,
-bootstrap 95% CI on the slope $[0.81,1.58]$; a power law fits comparably
-well, so the functional form isn't pinned down, but the growth itself is).
-This isn't just a curve fit: the same error is provably bounded by, and
-empirically well-predicted by, the cumulative Pauli coefficient weight
-truncation forces the algorithm to discard (zero violations of the bound
-across 2,499 data points — see `src/mechanism.py`). The full writeup with
-plots and reasoning is kept as a local, unpublished manuscript draft (not
-part of this public repo); `src/analysis.py` and `src/mechanism.py` print
-the same numbers this summary is drawn from.
+**Answer: sparse Pauli propagation capped at $10^5$ terms is within 2% of
+the exact value on the full 17-angle grid through T = 6, and fails at T = 7**
+(maximum error 0.0030 at T = 5, 0.0085 at T = 6, 0.037 at T = 7). MPS at
+$\chi=64$ is within 0.0060 at T = 5 on its completed angles and off by
+0.093 at T = 6.
+
+The reference is numerically exact through T = 7 (`src/hybrid_exact.py`):
+the last h steps are propagated in the Heisenberg picture as an untruncated
+Pauli expansion, the first s steps as an untruncated MPS on the relevant
+light cone, and the two are contracted. Different splits (h, s) of the same
+depth agree to about $10^{-10}$, and the T = 7 grid takes about 5 minutes on
+one core.
+
+Separately, the depth to which a capped Pauli run agrees with a $10^6$-term
+run of the same method rises from 4 to 8 across 14 non-censored caps
+(log-linear fit $R^2=0.81$; a power law fits comparably). Against the exact
+values, that consistency depth is right where it is 4 or 6 (twelve caps up
+to $1.5\times10^5$) and wrong where it is 8: the caps $2\times10^5$ and
+$3.5\times10^5$ miss the exact T = 7 values by 0.029 and 0.024, because they
+and the $10^6$-term run (itself off by 0.012) all err in the same direction.
+Only the $5\times10^5$ and $10^6$ caps pass at T = 7. `src/exact_comparison.py`
+prints the full table.
+
+The discarded Pauli coefficient mass is a rigorous upper bound on the
+error (each truncation removes an operator whose norm is at most its
+coefficient mass, and the remaining unitary layers preserve operator norm).
+It is very loose: against the exact values it overestimates the error by a
+median factor above $10^4$ and certifies the 2% tolerance only through
+T = 4. See `src/error_bound.py` and `src/mechanism.py`. The older
+chi=64-vs-chi=32 criterion printed by `src/analysis.py` as `T*` gives 4;
+`src/workstation_boundary.py` shows that gap is driven by the chi=32 tier.
+The full writeup is kept as a local manuscript draft (not part of this
+public repo).
 
 ## Setup
 
@@ -53,15 +73,45 @@ pip install -r requirements.txt
   `results/pauli_prop_budgets2_q62.json`.
 - `src/mechanism.py` — tests whether T_c(B) is explained by a measurable
   quantity rather than being a bare fit: falsifies the naive
-  "raw-term-count-crosses-B" hypothesis, proves and verifies the bound
-  `err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)` from the
-  propagation rules, and fits the empirical error-vs-dropped-mass
+  "raw-term-count-crosses-B" hypothesis, checks the inequality
+  `err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)` (a rigorous bound,
+  see `src/error_bound.py`), and fits the empirical error-vs-dropped-mass
   relationship (both pooled and per-T).
 - `src/ground_truth_check.py` — targeted BlueQubit `mps.gpu` chi=512 runs
   at the specific (theta, T) points that determine the T_c=6/T_c=8
   crossings, as an independent (non-self-consistency) accuracy reference.
   Hard cost cap; requires `BLUEQUBIT_API_TOKEN`. Produces
   `results/ground_truth_chi512_q62.json`.
+- `src/local_chi_convergence.py` — local Aer MPS at high bond dimension
+  (chi=512..4096 at T=5 on all 17 angles; chi=512/1024 spot checks at T=6).
+  Produces `results/local_mps_T{5,6}_convergence_q62.json`.
+- `src/hybrid_exact.py` — numerically exact reference through T=7 from a
+  Heisenberg/Schroedinger split: untruncated Pauli expansion of the last h
+  steps, untruncated MPS for the first s steps, contracted with a
+  prefix-sharing evaluator. Run as
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python src/hybrid_exact.py T [--splits h1,h2] [--angles i,j]`
+  (single-threaded BLAS avoids thread thrashing on the many small matrix
+  products). Produces `results/hybrid_exact_T{T}_q62.json`; resumable.
+- `src/exact_dataset.py` — builds `results/exact_reference_q62.csv`, the
+  exact reference ladder for <Z_62> on the 17-angle grid (T=1-4 untruncated
+  Pauli expansion, T=5-8 split picture, T=9 from Begušić, Gray & Chan's
+  public data in `results/external/`), and scores any method against it:
+  `python src/exact_dataset.py score my_results.csv` with columns
+  `T,theta_h,expval` prints the maximum error per depth and the validated
+  depth.
+- `src/error_bound.py` — checks the discarded-mass bound against the exact
+  ladder and measures how loose it is; also evaluates the retained operator
+  norm as a diagnostic (needs `src/norm_sweep.py`).
+- `src/norm_sweep.py` — reruns the Pauli caps to T=9 recording the retained
+  operator norm. Produces `results/pauli_norm_T9_q62.json`.
+- `src/exact_comparison.py` — compares every Pauli cap and MPS tier with
+  the exact reference and prints the exact-referenced validated depth of
+  each cap.
+- `src/workstation_boundary.py` — the cross-method comparison (MPS chi=64
+  vs. Pauli B=1e5) and the T=5 comparison against the converged MPS
+  reference (which the exact reference reproduces to 1e-10).
+- `src/bq_point.py` — single BlueQubit MPS point (used for the T=6
+  chi=1024/2048 `mps.cpu` runs in `results/bq/`).
 - `src/chi128_bluequbit_sweep.py` — the chi=128 MPS tier for the same
   resource-scaling curve, run on BlueQubit's `mps.gpu` device rather than
   local Aer (local Aer's per-point runtime was growing too fast with chi
@@ -133,6 +183,10 @@ python3 src/budget_sweep.py                              # extra PP term-cap tie
 python3 src/budget_sweep_2.py                              # denser round of PP term-cap tiers (2e3-3.5e5)
 BLUEQUBIT_API_TOKEN=... python3 src/chi128_bluequbit_sweep.py  # chi=128 tier (costs ~$35 in BlueQubit credits)
 BLUEQUBIT_API_TOKEN=... python3 src/ground_truth_check.py      # targeted chi=512 ground-truth points (costs ~$5-15)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 5 --splits 3,2   # exact reference, T=5 (seconds)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 6 --splits 4,3   # exact reference, T=6 (about a minute)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 7 --splits 4     # exact reference, T=7 (about 5 minutes)
+python3 src/exact_comparison.py                             # every tier vs. the exact reference
 python3 src/mechanism.py                                    # tests/verifies the dropped-mass mechanism
 python3 src/analysis.py                                      # prints T*, the error table, and the T_c(B) scaling fit
 python3 src/make_plots.py                                     # regenerates results/figures/*.png
@@ -145,7 +199,7 @@ importable — use a 3.10-3.12 interpreter instead (this repo's own
 development environment was Anaconda's Python 3.10).
 
 Note: Qiskit Aer's `matrix_product_state` backend proved unreliable under
-high process concurrency in this qiskit-aer version (0.17.2) — it can
+high process concurrency in this qiskit-aer version (0.17.1) — it can
 crash unpredictably regardless of thread/process limits set. The scripts
 above use low concurrency and automatic retry where this was observed; a
 handful of points (documented in `src/consolidate.py`) were ultimately

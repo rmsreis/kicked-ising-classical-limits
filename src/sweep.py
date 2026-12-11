@@ -57,6 +57,7 @@ def _pp_job(theta_h: float, budget_terms: int, observable_qubit: int) -> dict:
     res["expval"] = res["expval"].tolist()
     res["n_terms"] = res["n_terms"].tolist()
     res["dropped_mass"] = res["dropped_mass"].tolist()
+    res["norm_sq"] = res["norm_sq"].tolist()
     return res
 
 

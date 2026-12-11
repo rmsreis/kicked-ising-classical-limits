@@ -29,9 +29,12 @@ and the $10^6$-term run (itself off by 0.012) all err in the same direction.
 Only the $5\times10^5$ and $10^6$ caps pass at T = 7. `src/exact_comparison.py`
 prints the full table.
 
-The discarded Pauli coefficient mass is an empirical early-warning
-diagnostic for the same-method discrepancy (no exceedance in 5,100 recorded
-triples), not a proven error bound — see `src/mechanism.py`. The older
+The discarded Pauli coefficient mass is a rigorous upper bound on the
+error (each truncation removes an operator whose norm is at most its
+coefficient mass, and the remaining unitary layers preserve operator norm).
+It is very loose: against the exact values it overestimates the error by a
+median factor above $10^4$ and certifies the 2% tolerance only through
+T = 4. See `src/error_bound.py` and `src/mechanism.py`. The older
 chi=64-vs-chi=32 criterion printed by `src/analysis.py` as `T*` gives 4;
 `src/workstation_boundary.py` shows that gap is driven by the chi=32 tier.
 The full writeup is kept as a local manuscript draft (not part of this
@@ -70,9 +73,9 @@ pip install -r requirements.txt
   `results/pauli_prop_budgets2_q62.json`.
 - `src/mechanism.py` — tests whether T_c(B) is explained by a measurable
   quantity rather than being a bare fit: falsifies the naive
-  "raw-term-count-crosses-B" hypothesis, checks the empirical envelope
-  `err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)` (not a proven
-  bound: later RX layers can amplify discarded mass), and fits the empirical error-vs-dropped-mass
+  "raw-term-count-crosses-B" hypothesis, checks the inequality
+  `err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)` (a rigorous bound,
+  see `src/error_bound.py`), and fits the empirical error-vs-dropped-mass
   relationship (both pooled and per-T).
 - `src/ground_truth_check.py` — targeted BlueQubit `mps.gpu` chi=512 runs
   at the specific (theta, T) points that determine the T_c=6/T_c=8
@@ -89,6 +92,18 @@ pip install -r requirements.txt
   `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python src/hybrid_exact.py T [--splits h1,h2] [--angles i,j]`
   (single-threaded BLAS avoids thread thrashing on the many small matrix
   products). Produces `results/hybrid_exact_T{T}_q62.json`; resumable.
+- `src/exact_dataset.py` — builds `results/exact_reference_q62.csv`, the
+  exact reference ladder for <Z_62> on the 17-angle grid (T=1-4 untruncated
+  Pauli expansion, T=5-8 split picture, T=9 from Begušić, Gray & Chan's
+  public data in `results/external/`), and scores any method against it:
+  `python src/exact_dataset.py score my_results.csv` with columns
+  `T,theta_h,expval` prints the maximum error per depth and the validated
+  depth.
+- `src/error_bound.py` — checks the discarded-mass bound against the exact
+  ladder and measures how loose it is; also evaluates the retained operator
+  norm as a diagnostic (needs `src/norm_sweep.py`).
+- `src/norm_sweep.py` — reruns the Pauli caps to T=9 recording the retained
+  operator norm. Produces `results/pauli_norm_T9_q62.json`.
 - `src/exact_comparison.py` — compares every Pauli cap and MPS tier with
   the exact reference and prints the exact-referenced validated depth of
   each cap.

@@ -300,9 +300,14 @@ def run_pauli_propagation(
     expvals = np.zeros(n_steps + 1)
     n_terms = np.zeros(n_steps + 1, dtype=np.int64)
     dropped_mass = np.zeros(n_steps + 1)
+    # Sum of squared coefficients of the retained operator. The untruncated
+    # operator has norm_sq = 1 at every step, so 1 - norm_sq is the
+    # (Hilbert-Schmidt) weight lost to truncation.
+    norm_sq = np.zeros(n_steps + 1)
 
     expvals[0] = expectation_on_zero_state(state)
     n_terms[0] = len(state)
+    norm_sq[0] = float(np.sum(state.coeff**2))
 
     cum_dropped = 0.0
     for t in range(1, n_steps + 1):
@@ -313,10 +318,12 @@ def run_pauli_propagation(
         expvals[t] = expectation_on_zero_state(state)
         n_terms[t] = len(state)
         dropped_mass[t] = cum_dropped
+        norm_sq[t] = float(np.sum(state.coeff**2))
 
     return {
         "theta_h": theta_h,
         "expval": expvals,
         "n_terms": n_terms,
         "dropped_mass": dropped_mass,
+        "norm_sq": norm_sq,
     }

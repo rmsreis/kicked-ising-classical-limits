@@ -201,7 +201,10 @@ def fig_tc_vs_budget(pp_table, mps_table):
         axes[1].plot(*zip(*c_cens), "^", color="gray", label=r"$T_{\rm cons}$ (censored)")
     axes[1].set_xscale("log", base=2)
     axes[1].set_xlabel(r"MPS bond dimension $\chi$")
-    axes[1].legend(frameon=False, fontsize=7)
+    axes[1].set_ylabel(r"$T_{\rm cons}(\chi,\varepsilon{=}0.02;\chi_{\rm ref})$")
+    axes[1].set_yticks([4, 5])
+    axes[1].set_ylim(3.5, 5.5)
+    axes[1].legend(frameon=False, fontsize=7, loc="upper left")
     _panel_label(axes[1], "(b)")
 
     fig.tight_layout()
@@ -252,6 +255,29 @@ def fig_mechanism(pp_table):
     return fit_result
 
 
+def export_manuscript_figures():
+    """Writes the figures under the file names the manuscript includes
+    (report/figures/Figure_{1,3,4}.png). Figure 1 is panels (a) and (b)
+    side by side. Skipped when the local-only report/ folder is absent."""
+    from PIL import Image
+
+    report_dir = Path(__file__).resolve().parents[1] / "report"
+    if not report_dir.is_dir():
+        return
+    out = report_dir / "figures"
+    out.mkdir(exist_ok=True)
+    panels = [Image.open(FIG_DIR / n).convert("RGB") for n in ("expval_vs_theta.png", "error_vs_T.png")]
+    height = max(im.height for im in panels)
+    combined = Image.new("RGB", (sum(im.width for im in panels), height), "white")
+    x = 0
+    for im in panels:
+        combined.paste(im, (x, height - im.height))
+        x += im.width
+    combined.save(out / "Figure_1.png", dpi=(400, 400))
+    for src, dst in [("tc_vs_budget.png", "Figure_3.png"), ("mechanism.png", "Figure_4.png")]:
+        Image.open(FIG_DIR / src).save(out / dst, dpi=(400, 400))
+
+
 if __name__ == "__main__":
     mps_table = build_mps_table()
     pp_table = build_pp_table()
@@ -261,6 +287,7 @@ if __name__ == "__main__":
     fig_chi_convergence_pi4()
     pp_curve, mps_curve, pp_fit = fig_tc_vs_budget(pp_table, mps_table)
     fig_mechanism(pp_table)
+    export_manuscript_figures()
     print(f"Figures written to {FIG_DIR}, T*={T_star}")
     print(f"PP T_c(B) curve: {pp_curve}")
     print(f"MPS T_c(chi) curve: {mps_curve}")

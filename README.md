@@ -6,19 +6,24 @@ before fault tolerance") classically, and find the largest Trotter step
 count T reproducible to within 2% absolute error, using modest compute,
 across the RX-angle range used in the paper.
 
-**Answer: T\* = 4 at a modest single-workstation budget** ($\chi\le64$,
-Pauli-term cap $\sim10^5$–$10^6$), **and $T_c$ grows slowly and monotonically
-with the resource budget** as that budget is scaled up across 14 non-censored
-tiers spanning nearly two orders of magnitude (log-linear fit $R^2=0.81$,
-bootstrap 95% CI on the slope $[0.81,1.58]$; a power law fits comparably
-well, so the functional form isn't pinned down, but the growth itself is).
-This isn't just a curve fit: the same error is provably bounded by, and
-empirically well-predicted by, the cumulative Pauli coefficient weight
-truncation forces the algorithm to discard (zero violations of the bound
-across 2,499 data points — see `src/mechanism.py`). The full writeup with
-plots and reasoning is kept as a local, unpublished manuscript draft (not
-part of this public repo); `src/analysis.py` and `src/mechanism.py` print
-the same numbers this summary is drawn from.
+**Answer: for sparse Pauli propagation capped at $10^5$ terms, T = 5 is the
+deepest depth independently validated to 2% on the full 17-angle grid**
+(maximum difference 0.0030 from a local MPS reference that is unchanged
+from $\chi=512$ to $4096$). At T = 6 the two workstation settings (Pauli
+$B=10^5$ and MPS $\chi=64$) differ by 0.102 at one angle, so they cannot
+both meet the tolerance; the higher-bond-dimension MPS runs available at
+T = 6 have not converged, so this does not show which one fails.
+
+Separately, the depth to which a capped Pauli run agrees with a $10^6$-term
+run of the same method rises from 4 to 8 across 14 non-censored caps
+(log-linear fit $R^2=0.81$; a power law fits comparably). That is a
+same-method consistency measure, not validated accuracy beyond T = 5. The
+discarded Pauli coefficient mass is an empirical early-warning diagnostic
+for that discrepancy (no exceedance in 5,100 recorded triples), not a proven
+error bound — see `src/mechanism.py`. The older chi=64-vs-chi=32 criterion
+printed by `src/analysis.py` as `T*` gives 4; `src/workstation_boundary.py`
+shows that gap is driven by the chi=32 tier. The full writeup is kept as a
+local manuscript draft (not part of this public repo).
 
 ## Setup
 
@@ -53,15 +58,23 @@ pip install -r requirements.txt
   `results/pauli_prop_budgets2_q62.json`.
 - `src/mechanism.py` — tests whether T_c(B) is explained by a measurable
   quantity rather than being a bare fit: falsifies the naive
-  "raw-term-count-crosses-B" hypothesis, proves and verifies the bound
-  `err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)` from the
-  propagation rules, and fits the empirical error-vs-dropped-mass
+  "raw-term-count-crosses-B" hypothesis, checks the empirical envelope
+  `err(T,B) <= dropped_mass(T,B) + dropped_mass(T,ref)` (not a proven
+  bound: later RX layers can amplify discarded mass), and fits the empirical error-vs-dropped-mass
   relationship (both pooled and per-T).
 - `src/ground_truth_check.py` — targeted BlueQubit `mps.gpu` chi=512 runs
   at the specific (theta, T) points that determine the T_c=6/T_c=8
   crossings, as an independent (non-self-consistency) accuracy reference.
   Hard cost cap; requires `BLUEQUBIT_API_TOKEN`. Produces
   `results/ground_truth_chi512_q62.json`.
+- `src/local_chi_convergence.py` — local Aer MPS at high bond dimension
+  (chi=512..4096 at T=5 on all 17 angles; chi=512/1024 spot checks at T=6).
+  Produces `results/local_mps_T{5,6}_convergence_q62.json`.
+- `src/workstation_boundary.py` — the cross-method comparison (MPS chi=64
+  vs. Pauli B=1e5) and the T=5 comparison against the converged MPS
+  reference that locate the validated depth.
+- `src/bq_point.py` — single BlueQubit MPS point (used for the T=6
+  chi=1024/2048 `mps.cpu` runs in `results/bq/`).
 - `src/chi128_bluequbit_sweep.py` — the chi=128 MPS tier for the same
   resource-scaling curve, run on BlueQubit's `mps.gpu` device rather than
   local Aer (local Aer's per-point runtime was growing too fast with chi
@@ -145,7 +158,7 @@ importable — use a 3.10-3.12 interpreter instead (this repo's own
 development environment was Anaconda's Python 3.10).
 
 Note: Qiskit Aer's `matrix_product_state` backend proved unreliable under
-high process concurrency in this qiskit-aer version (0.17.2) — it can
+high process concurrency in this qiskit-aer version (0.17.1) — it can
 crash unpredictably regardless of thread/process limits set. The scripts
 above use low concurrency and automatic retry where this was observed; a
 handful of points (documented in `src/consolidate.py`) were ultimately

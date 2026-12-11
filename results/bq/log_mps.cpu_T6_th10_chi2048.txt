@@ -1,0 +1,9 @@
+[BQ-PYTHON-SDK][WARNING] - Beta version 0.18.11b1 of BlueQubit Python SDK is being used.
+[BQ-PYTHON-SDK][INFO] - There is a newer version of BlueQubit Python SDK available on PyPI. We recommend upgrading. Run 'pip install --upgrade bluequbit' to upgrade from your version 0.18.11b1 to 0.18.12b1.
+[BQ-PYTHON-SDK][INFO] - Submitted: Job ID: sV1nGFTuAqSYiQOy, name: mps.cpu_T6_th0.9817_chi2048, device: mps.cpu, run status: PENDING, created on: 2026-09-26 01:01:22 UTC, estimated runtime: 116956800 ms, estimated cost: $0.00, num qubits: 40, shots: 1024
+[BQ-PYTHON-SDK][INFO] - Status changed: Job ID: sV1nGFTuAqSYiQOy. From PENDING to RUNNING.
+[BQ-PYTHON-SDK][WARNING] - Retrying. Num retries 1. RequestException: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')).
+[BQ-PYTHON-SDK][WARNING] - Retrying. Num retries 1. RequestException: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')).
+[BQ-PYTHON-SDK][WARNING] - Retrying. Num retries 1. RequestException: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')).
+[BQ-PYTHON-SDK][WARNING] - Retrying. Num retries 1. RequestException: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')).
+{"device": "mps.cpu", "theta_h": 0.9817477042468103, "T": 6, "chi": 2048, "n_lightcone_qubits": 40, "expval": 0.1917814904746345, "cost": 0.0, "wall_s": 20926.80406808853}

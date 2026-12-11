@@ -6,24 +6,36 @@ before fault tolerance") classically, and find the largest Trotter step
 count T reproducible to within 2% absolute error, using modest compute,
 across the RX-angle range used in the paper.
 
-**Answer: for sparse Pauli propagation capped at $10^5$ terms, T = 5 is the
-deepest depth independently validated to 2% on the full 17-angle grid**
-(maximum difference 0.0030 from a local MPS reference that is unchanged
-from $\chi=512$ to $4096$). At T = 6 the two workstation settings (Pauli
-$B=10^5$ and MPS $\chi=64$) differ by 0.102 at one angle, so they cannot
-both meet the tolerance; the higher-bond-dimension MPS runs available at
-T = 6 have not converged, so this does not show which one fails.
+**Answer: sparse Pauli propagation capped at $10^5$ terms is within 2% of
+the exact value on the full 17-angle grid through T = 6, and fails at T = 7**
+(maximum error 0.0030 at T = 5, 0.0085 at T = 6, 0.037 at T = 7). MPS at
+$\chi=64$ is within 0.0060 at T = 5 on its completed angles and off by
+0.093 at T = 6.
+
+The reference is numerically exact through T = 7 (`src/hybrid_exact.py`):
+the last h steps are propagated in the Heisenberg picture as an untruncated
+Pauli expansion, the first s steps as an untruncated MPS on the relevant
+light cone, and the two are contracted. Different splits (h, s) of the same
+depth agree to about $10^{-10}$, and the T = 7 grid takes about 5 minutes on
+one core.
 
 Separately, the depth to which a capped Pauli run agrees with a $10^6$-term
 run of the same method rises from 4 to 8 across 14 non-censored caps
-(log-linear fit $R^2=0.81$; a power law fits comparably). That is a
-same-method consistency measure, not validated accuracy beyond T = 5. The
-discarded Pauli coefficient mass is an empirical early-warning diagnostic
-for that discrepancy (no exceedance in 5,100 recorded triples), not a proven
-error bound — see `src/mechanism.py`. The older chi=64-vs-chi=32 criterion
-printed by `src/analysis.py` as `T*` gives 4; `src/workstation_boundary.py`
-shows that gap is driven by the chi=32 tier. The full writeup is kept as a
-local manuscript draft (not part of this public repo).
+(log-linear fit $R^2=0.81$; a power law fits comparably). Against the exact
+values, that consistency depth is right where it is 4 or 6 (twelve caps up
+to $1.5\times10^5$) and wrong where it is 8: the caps $2\times10^5$ and
+$3.5\times10^5$ miss the exact T = 7 values by 0.029 and 0.024, because they
+and the $10^6$-term run (itself off by 0.012) all err in the same direction.
+Only the $5\times10^5$ and $10^6$ caps pass at T = 7. `src/exact_comparison.py`
+prints the full table.
+
+The discarded Pauli coefficient mass is an empirical early-warning
+diagnostic for the same-method discrepancy (no exceedance in 5,100 recorded
+triples), not a proven error bound — see `src/mechanism.py`. The older
+chi=64-vs-chi=32 criterion printed by `src/analysis.py` as `T*` gives 4;
+`src/workstation_boundary.py` shows that gap is driven by the chi=32 tier.
+The full writeup is kept as a local manuscript draft (not part of this
+public repo).
 
 ## Setup
 
@@ -70,9 +82,19 @@ pip install -r requirements.txt
 - `src/local_chi_convergence.py` — local Aer MPS at high bond dimension
   (chi=512..4096 at T=5 on all 17 angles; chi=512/1024 spot checks at T=6).
   Produces `results/local_mps_T{5,6}_convergence_q62.json`.
+- `src/hybrid_exact.py` — numerically exact reference through T=7 from a
+  Heisenberg/Schroedinger split: untruncated Pauli expansion of the last h
+  steps, untruncated MPS for the first s steps, contracted with a
+  prefix-sharing evaluator. Run as
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python src/hybrid_exact.py T [--splits h1,h2] [--angles i,j]`
+  (single-threaded BLAS avoids thread thrashing on the many small matrix
+  products). Produces `results/hybrid_exact_T{T}_q62.json`; resumable.
+- `src/exact_comparison.py` — compares every Pauli cap and MPS tier with
+  the exact reference and prints the exact-referenced validated depth of
+  each cap.
 - `src/workstation_boundary.py` — the cross-method comparison (MPS chi=64
   vs. Pauli B=1e5) and the T=5 comparison against the converged MPS
-  reference that locate the validated depth.
+  reference (which the exact reference reproduces to 1e-10).
 - `src/bq_point.py` — single BlueQubit MPS point (used for the T=6
   chi=1024/2048 `mps.cpu` runs in `results/bq/`).
 - `src/chi128_bluequbit_sweep.py` — the chi=128 MPS tier for the same
@@ -146,6 +168,10 @@ python3 src/budget_sweep.py                              # extra PP term-cap tie
 python3 src/budget_sweep_2.py                              # denser round of PP term-cap tiers (2e3-3.5e5)
 BLUEQUBIT_API_TOKEN=... python3 src/chi128_bluequbit_sweep.py  # chi=128 tier (costs ~$35 in BlueQubit credits)
 BLUEQUBIT_API_TOKEN=... python3 src/ground_truth_check.py      # targeted chi=512 ground-truth points (costs ~$5-15)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 5 --splits 3,2   # exact reference, T=5 (seconds)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 6 --splits 4,3   # exact reference, T=6 (about a minute)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 7 --splits 4     # exact reference, T=7 (about 5 minutes)
+python3 src/exact_comparison.py                             # every tier vs. the exact reference
 python3 src/mechanism.py                                    # tests/verifies the dropped-mass mechanism
 python3 src/analysis.py                                      # prints T*, the error table, and the T_c(B) scaling fit
 python3 src/make_plots.py                                     # regenerates results/figures/*.png

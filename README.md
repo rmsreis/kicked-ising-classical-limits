@@ -39,6 +39,26 @@ $10^5$ to $10^6$) and meets it again at T = 9, so its validated depth is 7.
 No cap is within 2% at every depth through T = 9. `src/exact_comparison.py`
 prints the full table.
 
+For comparison we ran Begušić's public sparse Pauli dynamics code, which
+truncates by a coefficient threshold $\delta$ after absorbing the Clifford
+part of each rotation, on the same machine. Maximum error over the 17
+angles (final operator count is the largest over all runs):
+
+| Setting | Operators | T=5 | T=6 | T=7 | T=8 | T=9 | Core-hours |
+|---|---|---|---|---|---|---|---|
+| $\delta=10^{-3}$ | $1.3\times10^5$ | 0.019 | 0.017 | **0.059** | **0.034** | **0.102** | 0.05 |
+| $\delta=3\times10^{-4}$ | $1.0\times10^6$ | 0.0071 | 0.0073 | **0.021** | 0.016 | **0.056** | 0.25 |
+| $\delta=10^{-4}$ | $1.1\times10^7$ | 0.0025 | 0.0038 | 0.0074 | 0.019 | 0.016 | 1.7 |
+| $\delta=3\times10^{-5}$ | $8.3\times10^7$ | 0.0005 | 0.0016 | 0.0042 | 0.0088 | 0.012 | 23 |
+| top $B=10^6$ (this repo) | $10^6$ | 0.0029 | 0.0043 | 0.012 | **0.022** | 0.0088 | 1.4 |
+
+Bold exceeds 2%. At $\delta=10^{-4}$ that code is within 2% at every depth
+through T = 9 for about the cost of the $10^6$-term cap here, which is not;
+it is the better choice for accuracy on this circuit. At a matched operator
+count ($\delta=3\times10^{-4}$) its errors are larger than the cap's at four
+of five depths. Its error is not monotone in depth either. Timings were
+taken on a shared machine and are good to about a factor of two.
+
 The discarded Pauli coefficient mass is a rigorous upper bound on the
 error (each truncation removes an operator whose norm is at most its
 coefficient mass, and the remaining unitary layers preserve operator norm).
@@ -119,6 +139,16 @@ pip install -r requirements.txt
   norm as a diagnostic (needs `src/norm_sweep.py`).
 - `src/norm_sweep.py` — reruns the Pauli caps to T=9 recording the retained
   operator norm. Produces `results/pauli_norm_T9_q62.json`.
+- `src/external_methods.py` — scores the T=9 results that Begušić, Gray &
+  Chan published for four methods (SPD, PEPS, PEPO, MIX; copied unchanged to
+  `results/external/`) next to this repository's tiers. Their maximum errors
+  are 0.0008-0.0042; the $10^6$-term cap here is at 0.0088 and every smaller
+  cap is outside 2%.
+  It also scores `results/spd_external_q62.json` at T=5-9 when present.
+- `src/spd_external.py` — runs Begušić's public sparse Pauli dynamics code
+  (github.com/tbegusic/spd, GPL-3.0, not included here; pass a clone with
+  `--spd-path`) on this circuit at chosen coefficient thresholds and writes
+  `results/spd_external_q62.json`.
 - `src/exact_comparison.py` — compares every Pauli cap and MPS tier with
   the exact reference and prints the exact-referenced validated depth of
   each cap.
@@ -203,6 +233,9 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 6 --splits 
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 7 --splits 4     # exact reference, T=7 (about 5 minutes)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 8 --splits 4     # exact reference, T=8 (72 core-hours; split the 17 angles across processes with --angles)
 python3 src/exact_comparison.py                             # every tier vs. the exact reference
+git clone https://github.com/tbegusic/spd /path/to/spd       # external code, GPL-3.0, kept outside this repo
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/spd_external.py --spd-path /path/to/spd --depths 5,6,7,8,9 --thresholds 1e-3,3e-4,1e-4,3e-5 --workers 4   # 3e-5 alone takes 23 core-hours
+python3 src/external_methods.py                             # other groups' methods vs. the exact reference
 python3 src/mechanism.py                                    # tests/verifies the dropped-mass mechanism
 python3 src/analysis.py                                      # prints T*, the error table, and the T_c(B) scaling fit
 python3 src/make_plots.py                                     # regenerates results/figures/*.png

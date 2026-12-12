@@ -1,7 +1,8 @@
 """
 Compare every approximate tier with the exact split-picture reference.
 
-Reads results/hybrid_exact_T{T}_q62.json (written by hybrid_exact.py) and
+Reads results/hybrid_exact_T{T}_q62.json (written by hybrid_exact.py), takes
+T = 9 from the published values in results/exact_reference_q62.csv, and
 prints, for each depth with a complete 17-angle exact reference:
 
 - the spread between different Heisenberg/Schroedinger splits (the internal
@@ -18,13 +19,17 @@ Usage: python src/exact_comparison.py
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
+
+import exact_dataset
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 PP_FILES = ["pauli_prop_q62.json", "pauli_prop_budgets_q62.json", "pauli_prop_budgets2_q62.json"]
 TOL = 0.02
 N_ANGLES = 17
 REF_B = 1_000_000
+external: dict = {}  # {T: max |own split-picture value - published value|} where both exist
 
 
 def load_pauli() -> dict:
@@ -61,6 +66,14 @@ def load_exact() -> tuple[dict, dict]:
         # Prefer the split with the most Heisenberg steps, which has the smallest MPS.
         exact[T] = {th: v[max(v)] for th, v in by_theta.items()}
         spread[T] = max((max(v.values()) - min(v.values()) for v in by_theta.values() if len(v) > 1), default=None)
+    # Depths whose own grid is incomplete (T = 9) fall back to the released dataset,
+    # which takes them from the published values of Begusic, Gray and Chan.
+    for T, values in exact_dataset.load().items():
+        if len(exact.get(T, {})) < N_ANGLES:
+            own = exact.get(T, {})
+            exact[T] = {round(k * math.pi / 32, 4): v for k, v in enumerate(values)}
+            if own:
+                external[T] = max(abs(own[th] - exact[T][th]) for th in own)
     return exact, spread
 
 
@@ -83,6 +96,8 @@ if __name__ == "__main__":
     for T in sorted(exact):
         s = spread.get(T)
         note = "" if s is None else f", max spread between splits {s:.1e}"
+        if T in external:
+            note += f", published values, max difference from our own angles {external[T]:.1e}"
         print(f"T={T}: exact reference at {len(exact[T])} angles{note}")
     print()
 

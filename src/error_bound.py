@@ -79,7 +79,7 @@ if __name__ == "__main__":
               f"{np.median(ratios):<17.3g} {min(ratios):.3g}")
     print()
     print("Depth certified by the bound (largest t with dropped_mass <= tol at all angles and depths <= t)")
-    print("versus the exact validated depth (reference missing at T=8 counts as a stop)")
+    print("versus the exact validated depth")
     for cap in caps:
         cert = 0
         for T in range(1, 21):

@@ -8,25 +8,35 @@ across the RX-angle range used in the paper.
 
 **Answer: sparse Pauli propagation capped at $10^5$ terms is within 2% of
 the exact value on the full 17-angle grid through T = 6, and fails at T = 7**
-(maximum error 0.0030 at T = 5, 0.0085 at T = 6, 0.037 at T = 7). MPS at
+(maximum error 0.0030, 0.0085, 0.037, 0.019, 0.063 at T = 5 to 9; it passes
+again at T = 8, which does not extend the contiguous validated depth). MPS at
 $\chi=64$ is within 0.0060 at T = 5 on its completed angles and off by
 0.093 at T = 6.
 
-The reference is numerically exact through T = 7 (`src/hybrid_exact.py`):
-the last h steps are propagated in the Heisenberg picture as an untruncated
-Pauli expansion, the first s steps as an untruncated MPS on the relevant
-light cone, and the two are contracted. Different splits (h, s) of the same
-depth agree to about $10^{-10}$, and the T = 7 grid takes about 5 minutes on
-one core.
+Exact values are available at every depth through T = 9. Through T = 8 they
+are computed here (`src/hybrid_exact.py`): the last h steps are propagated in
+the Heisenberg picture as an untruncated Pauli expansion, the first s steps
+as an untruncated MPS on the relevant light cone, and the two are
+contracted. Different splits (h, s) of the same depth agree to about
+$10^{-10}$. The T = 7 grid takes about 5 minutes on one core; the T = 8 grid
+took 72 core-hours. At T = 9 the values are those published by Begušić, Gray
+and Chan (Sci. Adv. 10, eadk4321, 2024; data at
+[Zenodo](https://doi.org/10.5281/zenodo.10223349)), which this method
+reproduces to $2\times10^{-5}$ at the angles recomputed. The whole ladder is
+in `results/exact_reference_q62.csv`, and
+`python src/exact_dataset.py score my_results.csv` scores any method
+against it.
 
 Separately, the depth to which a capped Pauli run agrees with a $10^6$-term
 run of the same method rises from 4 to 8 across 14 non-censored caps
 (log-linear fit $R^2=0.81$; a power law fits comparably). Against the exact
 values, that consistency depth is right where it is 4 or 6 (twelve caps up
-to $1.5\times10^5$) and wrong where it is 8: the caps $2\times10^5$ and
-$3.5\times10^5$ miss the exact T = 7 values by 0.029 and 0.024, because they
-and the $10^6$-term run (itself off by 0.012) all err in the same direction.
-Only the $5\times10^5$ and $10^6$ caps pass at T = 7. `src/exact_comparison.py`
+to $1.5\times10^5$) and too large for the three biggest caps: 8 against a
+validated depth of 6 for $2\times10^5$ and $3.5\times10^5$, and at least 20
+against 8 for $5\times10^5$. The $10^6$-term run itself misses the tolerance
+at T = 8 (0.022 at $\theta_h=\pi/4$, where the error grows with the cap from
+$10^5$ to $10^6$) and meets it again at T = 9, so its validated depth is 7.
+No cap is within 2% at every depth through T = 9. `src/exact_comparison.py`
 prints the full table.
 
 The discarded Pauli coefficient mass is a rigorous upper bound on the
@@ -34,7 +44,12 @@ error (each truncation removes an operator whose norm is at most its
 coefficient mass, and the remaining unitary layers preserve operator norm).
 It is very loose: against the exact values it overestimates the error by a
 median factor above $10^4$ and certifies the 2% tolerance only through
-T = 4. See `src/error_bound.py` and `src/mechanism.py`. The older
+T = 4. The squared operator norm lost to truncation is a better
+screen in practice: over 1186 truncated (cap, angle, depth) points at
+T = 5 to 9, no run that lost at most 1% was outside the tolerance, but the
+rule rejects about half of the runs that were inside, and the threshold
+was chosen after the fact (the first failure sits at a loss of 1.1%).
+See `src/error_bound.py` and `src/mechanism.py`. The older
 chi=64-vs-chi=32 criterion printed by `src/analysis.py` as `T*` gives 4;
 `src/workstation_boundary.py` shows that gap is driven by the chi=32 tier.
 The full writeup is kept as a local manuscript draft (not part of this
@@ -85,7 +100,7 @@ pip install -r requirements.txt
 - `src/local_chi_convergence.py` — local Aer MPS at high bond dimension
   (chi=512..4096 at T=5 on all 17 angles; chi=512/1024 spot checks at T=6).
   Produces `results/local_mps_T{5,6}_convergence_q62.json`.
-- `src/hybrid_exact.py` — numerically exact reference through T=7 from a
+- `src/hybrid_exact.py` — numerically exact reference through T=8 from a
   Heisenberg/Schroedinger split: untruncated Pauli expansion of the last h
   steps, untruncated MPS for the first s steps, contracted with a
   prefix-sharing evaluator. Run as
@@ -186,6 +201,7 @@ BLUEQUBIT_API_TOKEN=... python3 src/ground_truth_check.py      # targeted chi=51
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 5 --splits 3,2   # exact reference, T=5 (seconds)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 6 --splits 4,3   # exact reference, T=6 (about a minute)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 7 --splits 4     # exact reference, T=7 (about 5 minutes)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 8 --splits 4     # exact reference, T=8 (72 core-hours; split the 17 angles across processes with --angles)
 python3 src/exact_comparison.py                             # every tier vs. the exact reference
 python3 src/mechanism.py                                    # tests/verifies the dropped-mass mechanism
 python3 src/analysis.py                                      # prints T*, the error table, and the T_c(B) scaling fit

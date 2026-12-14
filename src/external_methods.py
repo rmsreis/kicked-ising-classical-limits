@@ -10,7 +10,7 @@ MPS tiers of this repository on the same scale.
 
 If results/spd_external_q62.json exists (written by src/spd_external.py,
 which runs Begusic's public SPD code at chosen coefficient thresholds), it
-is also scored at T = 5 to 9 next to three of the caps.
+is also scored at T = 5 to 10 next to three of the caps.
 
 Usage: python src/external_methods.py
 """

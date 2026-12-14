@@ -13,7 +13,7 @@ reference ladder (results/exact_reference_q62.csv).
    This script checks the inequality on every (cap, angle, depth) with an
    exact value and reports how loose it is.
 
-2. Retained operator norm (needs results/pauli_norm_T9_q62.json from
+2. Retained operator norm (needs results/pauli_norm_T{T}_q62.json from
    norm_sweep.py). The exact operator has sum of squared coefficients 1;
    lost = 1 - norm_sq is the Hilbert-Schmidt weight removed. It is not a
    bound on the error in the state |0...0>, but it is cheap, and we report
@@ -36,7 +36,10 @@ import exact_dataset  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 PP_FILES = ["pauli_prop_q62.json", "pauli_prop_budgets_q62.json", "pauli_prop_budgets2_q62.json"]
-NORM_FILE = RESULTS / "pauli_norm_T9_q62.json"
+# Deepest norm sweep available (norm_sweep.py writes one file per maximum depth).
+NORM_FILE = max(RESULTS.glob("pauli_norm_T*_q62.json"),
+                key=lambda f: int(f.name.split("_T")[1].split("_")[0]),
+                default=RESULTS / "pauli_norm_T10_q62.json")
 TOL = 0.02
 
 
@@ -69,7 +72,7 @@ if __name__ == "__main__":
         for (cap, k), r in runs.items():
             err, dm = abs(r["expval"][T] - exact[T][k]), r["dropped_mass"][T]
             n += 1
-            viol += err > dm + 1e-6  # 1e-6: precision of the T = 9 reference and of float sums
+            viol += err > dm + 1e-6  # 1e-6: allowance for float sums
             trunc += dm > 1e-6
             cert += dm <= TOL
             bad += err > TOL
@@ -93,6 +96,7 @@ if __name__ == "__main__":
     if not NORM_FILE.exists():
         sys.exit("\n(no norm file; run src/norm_sweep.py for part 2)")
     nruns = load_runs([NORM_FILE])
+    depths = [T for T in depths if all(len(r["norm_sq"]) > T for r in nruns.values())]
     print()
     print("2. retained-norm diagnostic, lost = 1 - norm_sq")
     print("T   points  Spearman(err, lost)  Spearman(err, dropped_mass)  max err where lost<1e-3  min lost where err>tol")

@@ -8,22 +8,30 @@ across the RX-angle range used in the paper.
 
 **Answer: sparse Pauli propagation capped at $10^5$ terms is within 2% of
 the exact value on the full 17-angle grid through T = 6, and fails at T = 7**
-(maximum error 0.0030, 0.0085, 0.037, 0.019, 0.063 at T = 5 to 9; it passes
-again at T = 8, which does not extend the contiguous validated depth). MPS at
+(maximum error 0.0030, 0.0085, 0.037, 0.019, 0.063, 0.036 at T = 5 to 10; it
+passes again at T = 8, which does not extend the contiguous validated depth). MPS at
 $\chi=64$ is within 0.0060 at T = 5 on its completed angles and off by
 0.093 at T = 6.
 
-Exact values are available at every depth through T = 9. Through T = 8 they
-are computed here (`src/hybrid_exact.py`): the last h steps are propagated in
-the Heisenberg picture as an untruncated Pauli expansion, the first s steps
-as an untruncated MPS on the relevant light cone, and the two are
-contracted. Different splits (h, s) of the same depth agree to about
-$10^{-10}$. The T = 7 grid takes about 5 minutes on one core; the T = 8 grid
-took 72 core-hours. At T = 9 the values are those published by Begušić, Gray
-and Chan (Sci. Adv. 10, eadk4321, 2024; data at
-[Zenodo](https://doi.org/10.5281/zenodo.10223349)), which this method
-reproduces to $2\times10^{-5}$ at the angles recomputed. The whole ladder is
-in `results/exact_reference_q62.csv`, and
+Exact values are available at every depth through T = 10, all computed
+here. The last h steps are propagated in the Heisenberg picture as an
+untruncated Pauli expansion and the first s steps in the Schrödinger
+picture without truncation, and the two are contracted. Through T = 8 the
+Schrödinger part is an MPS on the relevant light cone
+(`src/hybrid_exact.py`); different splits (h, s) of the same depth agree to
+about $10^{-10}$. The T = 7 grid takes about 5 minutes on one core and the
+T = 8 grid took 72 core-hours. At T = 9 and 10 the state is too entangled
+for that, so each of the 48 terms of the h = 3 expansion is contracted
+exactly as a tensor network with cotengra (`src/tn_exact.py`): 3.5
+core-hours for the T = 9 grid, and 19 core-hours plus a 6 core-hour search
+for contraction orders at T = 10. This route agrees with the MPS route to
+$10^{-10}$ wherever both were run (T = 7, 9 and 10), and at T = 9 it agrees
+with the values published by Begušić, Gray and Chan (Sci. Adv. 10,
+eadk4321, 2024; data at [Zenodo](https://doi.org/10.5281/zenodo.10223349))
+to $1.8\times10^{-5}$ at all 17 angles, which is the precision of the
+published single-precision numbers. T = 11 would need about $10^{17.5}$
+operations per angle, some $4\times10^5$ times the T = 10 cost, and was not
+attempted. The whole ladder is in `results/exact_reference_q62.csv`, and
 `python src/exact_dataset.py score my_results.csv` scores any method
 against it.
 
@@ -35,9 +43,10 @@ to $1.5\times10^5$) and too large for the three biggest caps: 8 against a
 validated depth of 6 for $2\times10^5$ and $3.5\times10^5$, and at least 20
 against 8 for $5\times10^5$. The $10^6$-term run itself misses the tolerance
 at T = 8 (0.022 at $\theta_h=\pi/4$, where the error grows with the cap from
-$10^5$ to $10^6$) and meets it again at T = 9, so its validated depth is 7.
-No cap is within 2% at every depth through T = 9. `src/exact_comparison.py`
-prints the full table.
+$10^5$ to $10^6$), meets it again at T = 9, and misses it at T = 10 (0.030
+at $\theta_h=7\pi/32$, where the caps $2\times10^5$ to $5\times10^5$ pass),
+so its validated depth is 7. No cap is within 2% at every depth through
+T = 10. `src/exact_comparison.py` prints the full table.
 
 For comparison we ran Begušić's public sparse Pauli dynamics code, which
 truncates by a coefficient threshold $\delta$ after absorbing the Clifford
@@ -52,8 +61,8 @@ angles (final operator count is the largest over all runs):
 | $\delta=3\times10^{-5}$ | $8.3\times10^7$ | 0.0005 | 0.0016 | 0.0042 | 0.0088 | 0.012 | 23 |
 | top $B=10^6$ (this repo) | $10^6$ | 0.0029 | 0.0043 | 0.012 | **0.022** | 0.0088 | 1.4 |
 
-Bold exceeds 2%. At $\delta=10^{-4}$ that code is within 2% at every depth
-through T = 9 for about the cost of the $10^6$-term cap here, which is not;
+Bold exceeds 2%. These runs stop at T = 9. At $\delta=10^{-4}$ that code is
+within 2% at every depth through T = 9 for about the cost of the $10^6$-term cap here, which is not;
 it is the better choice for accuracy on this circuit. At a matched operator
 count ($\delta=3\times10^{-4}$) its errors are larger than the cap's at four
 of five depths. Its error is not monotone in depth either. Timings were
@@ -65,8 +74,8 @@ coefficient mass, and the remaining unitary layers preserve operator norm).
 It is very loose: against the exact values it overestimates the error by a
 median factor above $10^4$ and certifies the 2% tolerance only through
 T = 4. The squared operator norm lost to truncation is a better
-screen in practice: over 1186 truncated (cap, angle, depth) points at
-T = 5 to 9, no run that lost at most 1% was outside the tolerance, but the
+screen in practice: over 1426 truncated (cap, angle, depth) points at
+T = 5 to 10, no run that lost at most 1% was outside the tolerance, but the
 rule rejects about half of the runs that were inside, and the threshold
 was chosen after the fact (the first failure sits at a loss of 1.1%).
 See `src/error_bound.py` and `src/mechanism.py`. The older
@@ -120,25 +129,37 @@ pip install -r requirements.txt
 - `src/local_chi_convergence.py` — local Aer MPS at high bond dimension
   (chi=512..4096 at T=5 on all 17 angles; chi=512/1024 spot checks at T=6).
   Produces `results/local_mps_T{5,6}_convergence_q62.json`.
-- `src/hybrid_exact.py` — numerically exact reference through T=8 from a
+- `src/hybrid_exact.py` — numerically exact reference through T=8 (and at
+  a few small angles at T=9 and 10, as a check on `tn_exact.py`) from a
   Heisenberg/Schroedinger split: untruncated Pauli expansion of the last h
   steps, untruncated MPS for the first s steps, contracted with a
   prefix-sharing evaluator. Run as
   `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python src/hybrid_exact.py T [--splits h1,h2] [--angles i,j]`
   (single-threaded BLAS avoids thread thrashing on the many small matrix
   products). Produces `results/hybrid_exact_T{T}_q62.json`; resumable.
+- `src/tn_exact.py` — exact reference at T=9 and T=10 from the same split
+  with h=3, each of the 48 terms contracted exactly as a tensor network
+  (cotengra; contraction orders are searched once per term, cached in
+  `results/tn_work/`, and reused at every angle; contractions wider than
+  $2^{27}$ are sliced). Needs packages that are not in
+  `requirements.txt`: `pip install cotengra cotengrust kahypar autoray`
+  (a separate venv is advisable; cotengra needs a recent autoray). Run as
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python src/tn_exact.py T --h 3 [--angles i,j] [--workers N] [--repeats R] [--rehearse]`;
+  `--rehearse` only searches orders and reports the cost. Produces
+  `results/tn_exact_T{T}_q62.json`.
 - `src/exact_dataset.py` — builds `results/exact_reference_q62.csv`, the
   exact reference ladder for <Z_62> on the 17-angle grid (T=1-4 untruncated
-  Pauli expansion, T=5-8 split picture, T=9 from Begušić, Gray & Chan's
-  public data in `results/external/`), and scores any method against it:
+  Pauli expansion, T=5-8 split picture with an MPS, T=9-10 split picture
+  with tensor-network contraction; Begušić, Gray & Chan's published T=9
+  values are kept in `results/external/` as a check), and scores any method against it:
   `python src/exact_dataset.py score my_results.csv` with columns
   `T,theta_h,expval` prints the maximum error per depth and the validated
   depth.
 - `src/error_bound.py` — checks the discarded-mass bound against the exact
   ladder and measures how loose it is; also evaluates the retained operator
   norm as a diagnostic (needs `src/norm_sweep.py`).
-- `src/norm_sweep.py` — reruns the Pauli caps to T=9 recording the retained
-  operator norm. Produces `results/pauli_norm_T9_q62.json`.
+- `src/norm_sweep.py` — reruns the Pauli caps to T=10 recording the retained
+  operator norm. Produces `results/pauli_norm_T10_q62.json`.
 - `src/external_methods.py` — scores the T=9 results that Begušić, Gray &
   Chan published for four methods (SPD, PEPS, PEPO, MIX; copied unchanged to
   `results/external/`) next to this repository's tiers. Their maximum errors
@@ -211,7 +232,7 @@ pip install -r requirements.txt
   statevector on small systems and on the real 127-qubit topology, the
   independently-rederived RZZ Clifford table vs. Qiskit's gate matrix, and
   stabilizer-vs-exact at the Clifford points. Run with `pytest tests/`
-  (36 tests).
+  (37 tests).
 - `results/` — sweep output (JSON) and figures (`results/figures/`).
 - `report/` — manuscript draft and report source. Kept local-only
   (gitignored, not pushed to this public repo).
@@ -219,7 +240,7 @@ pip install -r requirements.txt
 ## Reproducing
 
 ```
-python3 -m pytest tests/                          # correctness checks (36 tests)
+python3 -m pytest tests/                          # correctness checks (37 tests)
 python3 src/sweep.py --method both                 # coarse theta x T x budget sweep (T up to 24)
 python3 src/fine_sweep.py                            # dense T=1..10 MPS sweep
 python3 src/fine_sweep_retry.py                        # backfill any crashed points (rerun until 0 missing)
@@ -232,6 +253,9 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 5 --splits 
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 6 --splits 4,3   # exact reference, T=6 (about a minute)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 7 --splits 4     # exact reference, T=7 (about 5 minutes)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 8 --splits 4     # exact reference, T=8 (72 core-hours; split the 17 angles across processes with --angles)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/tn_exact.py 9 --h 3 --workers 6    # exact reference, T=9 (3.5 core-hours; needs cotengra, see above)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/tn_exact.py 10 --h 3 --workers 6 --repeats 256   # exact reference, T=10 (about a day)
+python3 src/exact_dataset.py build                          # collect the exact ladder into one CSV
 python3 src/exact_comparison.py                             # every tier vs. the exact reference
 git clone https://github.com/tbegusic/spd /path/to/spd       # external code, GPL-3.0, kept outside this repo
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/spd_external.py --spd-path /path/to/spd --depths 5,6,7,8,9 --thresholds 1e-3,3e-4,1e-4,3e-5 --workers 4   # 3e-5 alone takes 23 core-hours

@@ -2,8 +2,8 @@
 Compare every approximate tier with the exact split-picture reference.
 
 Reads results/hybrid_exact_T{T}_q62.json (written by hybrid_exact.py), takes
-T = 9 from the published values in results/exact_reference_q62.csv, and
-prints, for each depth with a complete 17-angle exact reference:
+T = 9 and T = 10 from results/exact_reference_q62.csv (computed by
+tn_exact.py), and prints, for each depth with a complete 17-angle exact reference:
 
 - the spread between different Heisenberg/Schroedinger splits (the internal
   check of the reference),
@@ -29,7 +29,7 @@ PP_FILES = ["pauli_prop_q62.json", "pauli_prop_budgets_q62.json", "pauli_prop_bu
 TOL = 0.02
 N_ANGLES = 17
 REF_B = 1_000_000
-external: dict = {}  # {T: max |own split-picture value - published value|} where both exist
+external: dict = {}  # {T: max |hybrid_exact value - tn_exact value|} at the angles where both exist
 
 
 def load_pauli() -> dict:
@@ -66,8 +66,8 @@ def load_exact() -> tuple[dict, dict]:
         # Prefer the split with the most Heisenberg steps, which has the smallest MPS.
         exact[T] = {th: v[max(v)] for th, v in by_theta.items()}
         spread[T] = max((max(v.values()) - min(v.values()) for v in by_theta.values() if len(v) > 1), default=None)
-    # Depths whose own grid is incomplete (T = 9) fall back to the released dataset,
-    # which takes them from the published values of Begusic, Gray and Chan.
+    # Depths whose hybrid_exact grid is incomplete or absent (T = 9, 10) come from
+    # the released dataset, which takes them from tn_exact.py.
     for T, values in exact_dataset.load().items():
         if len(exact.get(T, {})) < N_ANGLES:
             own = exact.get(T, {})
@@ -97,7 +97,11 @@ if __name__ == "__main__":
         s = spread.get(T)
         note = "" if s is None else f", max spread between splits {s:.1e}"
         if T in external:
-            note += f", published values, max difference from our own angles {external[T]:.1e}"
+            note += f", tensor-network split, max difference from hybrid_exact.py at its angles {external[T]:.1e}"
+        if T == 9:
+            pub = exact_dataset.published_T9()
+            diff = max(abs(exact[T][round(k * math.pi / 32, 4)] - v) for k, v in enumerate(pub))
+            note += f", max difference from the published values {diff:.1e}"
         print(f"T={T}: exact reference at {len(exact[T])} angles{note}")
     print()
 
@@ -106,7 +110,11 @@ if __name__ == "__main__":
     for b in caps:
         cells = []
         for T in (T for T in full if T >= 5):
-            e, th, _ = max_error({a: pauli[(a, b, T)] for a in angles}, exact[T])
+            est = {a: pauli[(a, b, T)] for a in angles if (a, b, T) in pauli}
+            if not est:
+                cells.append("-".ljust(18))
+                continue
+            e, th, _ = max_error(est, exact[T])
             cells.append(f"{e:.4f} ({th:.3f}){'*' if e > TOL else ' '}".ljust(18))
         print(f"Pauli B={b:<14}" + "".join(cells))
     for c in tiers:

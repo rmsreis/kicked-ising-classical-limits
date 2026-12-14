@@ -3,10 +3,10 @@ Score published results of other groups against the exact reference ladder.
 
 At T = 9 Begusic, Gray and Chan (Sci. Adv. 10, eadk4321, 2024) released
 <Z_62> on the same 17 angles from four approximate methods: sparse Pauli
-dynamics (SPD) and PEPS, PEPO and mixed-picture (MIX) tensor networks. The
-exact T = 9 values in the ladder are theirs as well, so their rows repeat a
-comparison made in their paper; the point here is to put the capped Pauli
-and MPS tiers of this repository on the same scale.
+dynamics (SPD) and PEPS, PEPO and mixed-picture (MIX) tensor networks. Their
+paper already compares these with their own exact T = 9 values, which agree
+with the ladder's to 1.8e-5; the point here is to put the capped Pauli and
+MPS tiers of this repository on the same scale.
 
 If results/spd_external_q62.json exists (written by src/spd_external.py,
 which runs Begusic's public SPD code at chosen coefficient thresholds), it

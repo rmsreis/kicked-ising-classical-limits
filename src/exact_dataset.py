@@ -14,10 +14,14 @@ Sources of the reference values
   T = 1-4  untruncated Heisenberg-picture Pauli expansion (at most 2774 strings)
   T = 5-8  split-picture calculation of hybrid_exact.py (no truncation;
            different splits agree to about 1e-10)
-  T = 9    exact tensor-network contraction by Begusic, Gray and Chan,
-           Sci. Adv. 10, eadk4321 (2024), copied from their public data
-           (results/external/); agrees with our split-picture values to
-           about 1e-5 at the angles where we recomputed it
+  T = 9-10 split picture with each term contracted exactly as a tensor
+           network (tn_exact.py, h = 3); at T = 7 and T = 9 this agrees with
+           hybrid_exact.py to about 1e-10. The two Clifford end points of
+           the grid (theta_h = 0 and pi/2) are exactly 1 and 0.
+  The T = 9 values published by Begusic, Gray and Chan, Sci. Adv. 10,
+  eadk4321 (2024), are kept in results/external/ as an independent check
+  (maximum difference 1.8e-5, the precision of the published numbers); they
+  are used for T = 9 only if results/tn_exact_T9_q62.json is missing.
 """
 
 from __future__ import annotations
@@ -72,6 +76,18 @@ def build() -> list[dict]:
             r = by_k[k][max(by_k[k])]
             rows.append({"T": T, "k": k, "theta_h": _grid()[k], "expval": r["expval"],
                          "source": f"split picture h={r['h']} s={r['s']}", "precision": 1e-9})
+    for path in sorted(RESULTS.glob("tn_exact_T*_q62.json")):
+        T = int(path.name.split("_T")[1].split("_")[0])
+        by_k = {r["k"]: r for r in json.loads(path.read_text())}
+        if any(r["T"] == T for r in rows) or set(by_k) != set(range(1, N_ANGLES - 1)):
+            continue  # already covered, or interior grid incomplete
+        for k, value in ((0, 1.0), (N_ANGLES - 1, 0.0)):
+            rows.append({"T": T, "k": k, "theta_h": _grid()[k], "expval": value,
+                         "source": "Clifford point", "precision": 0.0})
+        for k, r in by_k.items():
+            rows.append({"T": T, "k": k, "theta_h": _grid()[k], "expval": r["expval"],
+                         "source": f"split picture h={r['h']} s={r['s']}, tensor-network contraction",
+                         "precision": 1e-9})
     if EXTERNAL_T9.exists() and not any(r["T"] == 9 for r in rows):
         lines = [ln for ln in EXTERNAL_T9.read_text().splitlines() if not ln.startswith("#")]
         for rec in csv.DictReader(lines):
@@ -85,6 +101,15 @@ def build() -> list[dict]:
         for r in rows:
             w.writerow({**r, "theta_h": repr(r["theta_h"]), "expval": repr(float(r["expval"]))})
     return rows
+
+
+def published_T9() -> list:
+    """The 17 exact T = 9 values published by Begusic, Gray and Chan."""
+    lines = [ln for ln in EXTERNAL_T9.read_text().splitlines() if not ln.startswith("#")]
+    out = [None] * N_ANGLES
+    for rec in csv.DictReader(lines):
+        out[_angle_index(float(rec["theta_h"]))] = float(rec["expval"])
+    return out
 
 
 def load() -> dict:

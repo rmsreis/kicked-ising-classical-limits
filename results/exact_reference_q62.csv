@@ -135,20 +135,37 @@ T,k,theta_h,expval,source,precision
 8,14,1.3744467859455345,0.0002607389534059928,split picture h=4 s=4,1e-09
 8,15,1.4726215563702154,4.988443003285211e-06,split picture h=4 s=4,1e-09
 8,16,1.5707963267948966,4.413649546826156e-48,split picture h=4 s=4,1e-09
-9,0,0.0,0.9999999999994869,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,1,0.09817477042468103,0.9953126311302185,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,2,0.19634954084936207,0.9813357591629028,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,3,0.2945243112740431,0.951978325843811,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,4,0.39269908169872414,0.8988220691680908,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,5,0.4908738521234052,0.8282237648963928,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,6,0.5890486225480862,0.7442229390144348,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,7,0.6872233929727672,0.6317830681800842,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,8,0.7853981633974483,0.47834813594818115,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,9,0.8835729338221293,0.2888529896736145,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,10,0.9817477042468103,0.1235056072473526,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,11,1.0799224746714913,0.03603615239262581,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,12,1.1780972450961724,0.007568147964775562,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,13,1.2762720155208536,0.0011570121860131621,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,14,1.3744467859455345,8.61700318637304e-05,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,15,1.4726215563702154,8.177266863640398e-07,Begusic-Gray-Chan 2024 exact contraction,0.0001
-9,16,1.5707963267948966,0.0,Begusic-Gray-Chan 2024 exact contraction,0.0001
+9,0,0.0,1.0,Clifford point,0.0
+9,1,0.09817477042468103,0.9953254720471134,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,2,0.19634954084936207,0.981352103979927,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,3,0.2945243112740431,0.951980918743815,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,4,0.39269908169872414,0.8988116661622507,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,5,0.4908738521234052,0.8282415555982205,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,6,0.5890486225480862,0.7442309259039479,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,7,0.6872233929727672,0.6317825745074419,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,8,0.7853981633974483,0.4783415163636953,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,9,0.8835729338221293,0.2888546460872944,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,10,0.9817477042468103,0.12350428491262039,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,11,1.0799224746714913,0.036036762199311914,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,12,1.1780972450961724,0.00756829113991778,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,13,1.2762720155208536,0.0011570430923143328,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,14,1.3744467859455345,8.617075237513521e-05,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,15,1.4726215563702154,8.188334662712645e-07,"split picture h=3 s=6, tensor-network contraction",1e-09
+9,16,1.5707963267948966,0.0,Clifford point,0.0
+10,0,0.0,1.0,Clifford point,0.0
+10,1,0.09817477042468103,0.9918381591467422,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,2,0.19634954084936207,0.9769864983025054,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,3,0.2945243112740431,0.9537142814109992,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,4,0.39269908169872414,0.8986786232739359,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,5,0.4908738521234052,0.8006397167232256,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,6,0.5890486225480862,0.6752943797409109,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,7,0.6872233929727672,0.5458757463182746,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,8,0.7853981633974483,0.40799415060295446,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,9,0.8835729338221293,0.24438644332398451,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,10,0.9817477042468103,0.09958740247425904,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,11,1.0799224746714913,0.026715940610256242,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,12,1.1780972450961724,0.0052119969308497115,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,13,1.2762720155208536,0.0007794602446128128,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,14,1.3744467859455345,6.337027862650971e-05,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,15,1.4726215563702154,9.265059802595482e-07,"split picture h=3 s=7, tensor-network contraction",1e-09
+10,16,1.5707963267948966,0.0,Clifford point,0.0

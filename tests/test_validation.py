@@ -49,3 +49,18 @@ def test_stabilizer_matches_exact_lightcone_at_clifford_points(theta_h):
         exact = exact_expectation(EDGES, theta_h, T, 62)["expval"][T]
         stab = stabilizer_expectation_full_device(EDGES, theta_h, T, 62)
         assert stab == pytest.approx(exact, abs=1e-8)
+
+
+def test_exact_ladder_is_complete_and_matches_published_T9():
+    """The released ladder covers T = 1..10 on all 17 angles, and its T = 9
+    values (computed here by tensor-network contraction) agree with those
+    published by Begusic, Gray and Chan to their single-precision accuracy."""
+    import exact_dataset
+
+    ladder = exact_dataset.load()
+    assert sorted(ladder) == list(range(1, 11))
+    for T, values in ladder.items():
+        assert len(values) == 17 and None not in values
+        assert abs(values[0] - 1.0) < 1e-12 and abs(values[16]) < 1e-12
+    published = exact_dataset.published_T9()
+    assert max(abs(a - b) for a, b in zip(ladder[9], published)) < 5e-5

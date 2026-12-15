@@ -74,6 +74,26 @@ orders and agree to $10^{-15}$. At a matched operator count
 six depths. Its error is not monotone in depth either. Timings were
 taken on a shared machine and are good to about a factor of two.
 
+A tensor-network state does better than either Pauli truncation here.
+`src/bp_tn.py` keeps one tensor per qubit, truncates each bond to $\chi$
+values by simple update, and measures with a belief-propagation environment
+(the approach of Tindall et al., written for this repository). Maximum
+error over the 17 angles:
+
+| $\chi$ | T=5 | T=6 | T=7 | T=8 | T=9 | T=10 | Core-hours |
+|---|---|---|---|---|---|---|---|
+| 16 | <1e-10 | 0.020 | **0.022** | **0.049** | **0.087** | **0.094** | 0.03 |
+| 32 | <1e-10 | <1e-10 | 0.0085 | 0.013 | **0.031** | **0.042** | 0.24 |
+| 64 | <1e-10 | <1e-10 | 2e-5 | 0.0047 | 0.0094 | 0.016 | 2.4 |
+| 128 | – | – | – | 8e-5 | 0.0020 | 0.0052 | 15 |
+
+At $\chi=64$ it is within 2% at every depth through T = 10, which no cap
+and no threshold above is, and its error falls each time $\chi$ doubles.
+While the bonds are untruncated ($2^{T-1}\le\chi$) the only error is the
+tree approximation of the environment, which is below $10^{-10}$ through
+T = 6, $2\times10^{-5}$ at T = 7 and $8\times10^{-5}$ at T = 8. The
+$\chi=128$ row covers the 15 interior angles, measured from T = 8.
+
 The discarded Pauli coefficient mass is a rigorous upper bound on the
 error (each truncation removes an operator whose norm is at most its
 coefficient mass, and the remaining unitary layers preserve operator norm).
@@ -172,6 +192,11 @@ pip install -r requirements.txt
   are 0.0008-0.0042; the $10^6$-term cap here is at 0.0088 and every smaller
   cap is outside 2%.
   It also scores `results/spd_external_q62.json` at T=5-10 when present.
+- `src/bp_tn.py` — a tensor-network state with one tensor per qubit, bonds
+  truncated to `chi` by simple update, and expectation values from a
+  belief-propagation environment (the approach of Tindall et al., written
+  here in numpy). Writes `results/bp_tn_q62.json`; `src/external_methods.py`
+  scores it when present.
 - `src/spd_external.py` — runs Begušić's public sparse Pauli dynamics code
   (github.com/tbegusic/spd, GPL-3.0, not included here; pass a clone with
   `--spd-path`) on this circuit at chosen coefficient thresholds and writes
@@ -238,7 +263,7 @@ pip install -r requirements.txt
   statevector on small systems and on the real 127-qubit topology, the
   independently-rederived RZZ Clifford table vs. Qiskit's gate matrix, and
   stabilizer-vs-exact at the Clifford points. Run with `pytest tests/`
-  (37 tests).
+  (38 tests).
 - `results/` — sweep output (JSON) and figures (`results/figures/`).
 - `report/` — manuscript draft and report source. Kept local-only
   (gitignored, not pushed to this public repo).
@@ -246,7 +271,7 @@ pip install -r requirements.txt
 ## Reproducing
 
 ```
-python3 -m pytest tests/                          # correctness checks (37 tests)
+python3 -m pytest tests/                          # correctness checks (38 tests)
 python3 src/sweep.py --method both                 # coarse theta x T x budget sweep (T up to 24)
 python3 src/fine_sweep.py                            # dense T=1..10 MPS sweep
 python3 src/fine_sweep_retry.py                        # backfill any crashed points (rerun until 0 missing)
@@ -261,6 +286,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 7 --splits 
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/hybrid_exact.py 8 --splits 4     # exact reference, T=8 (72 core-hours; split the 17 angles across processes with --angles)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/tn_exact.py 9 --h 3 --workers 6    # exact reference, T=9 (3.5 core-hours; needs cotengra, see above)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/tn_exact.py 10 --h 3 --workers 6 --repeats 256   # exact reference, T=10 (about a day)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/bp_tn.py --chis 16,32,64 --tmin 5   # belief-propagation tensor network, T=5-10 (2.7 core-hours)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/bp_tn.py --chis 128 --angles 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 --tmin 8 --workers 4   # chi=128 (15 core-hours, several GB per worker)
 python3 src/exact_dataset.py build                          # collect the exact ladder into one CSV
 python3 src/exact_comparison.py                             # every tier vs. the exact reference
 git clone https://github.com/tbegusic/spd /path/to/spd       # external code, GPL-3.0, kept outside this repo

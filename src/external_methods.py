@@ -12,6 +12,10 @@ If results/spd_external_q62.json exists (written by src/spd_external.py,
 which runs Begusic's public SPD code at chosen coefficient thresholds), it
 is also scored at T = 5 to 10 next to three of the caps.
 
+If results/bp_tn_q62.json exists (written by src/bp_tn.py, a belief-
+propagation tensor-network state in the manner of Tindall et al., written
+for this repository), it is scored at the same depths.
+
 Usage: python src/external_methods.py
 """
 
@@ -27,6 +31,7 @@ import exact_dataset
 
 EXTERNAL = Path(__file__).resolve().parents[1] / "results" / "external" / "begusic_gray_chan_2024_methods_T9_q62.csv"
 SPD_RUNS = EXTERNAL.parents[1] / "spd_external_q62.json"
+BP_RUNS = EXTERNAL.parents[1] / "bp_tn_q62.json"
 TOL = 0.02
 T = 9
 
@@ -83,4 +88,24 @@ if __name__ == "__main__":
                 err, _, _ = summarize({k: pauli[(th, b, d)] for th, k in grid.items()}, ladder[d])
                 cells.append(f"{err:.4f}{'*' if err > TOL else ' '}")
             print(f"top-B={b:<8} {'  '.join(cells)}")
+        print("* exceeds tolerance")
+
+    if BP_RUNS.exists():
+        ladder = exact_dataset.load()
+        runs = json.loads(BP_RUNS.read_text())
+        depths = [d for d in sorted({r["T"] for r in runs}) if d >= 5]
+        print(f"\nBelief-propagation tensor network (src/bp_tn.py): maximum error over the grid at T = {depths}, "
+              "core-hours for the grid")
+        for chi in sorted({r["chi"] for r in runs}):
+            sel = [r for r in runs if r["chi"] == chi]
+            cells = []
+            for d in depths:
+                est = {r["k"]: r["expval"] for r in sel if r["T"] == d}
+                if not est:
+                    cells.append("-      ")
+                    continue
+                err, _, n = summarize(est, ladder[d])
+                cells.append(f"{err:.4f}{'*' if err > TOL else ' '}" + ("" if n == 17 else f"({n})"))
+            hours = sum(r["cpu_s"] for r in sel if r["T"] == max(x["T"] for x in sel)) / 3600
+            print(f"chi={chi:<10} {'  '.join(cells)}  {hours:.2f}")
         print("* exceeds tolerance")

@@ -64,3 +64,14 @@ def test_exact_ladder_is_complete_and_matches_published_T9():
         assert abs(values[0] - 1.0) < 1e-12 and abs(values[16]) < 1e-12
     published = exact_dataset.published_T9()
     assert max(abs(a - b) for a, b in zip(ladder[9], published)) < 5e-5
+
+
+def test_bp_tensor_network_is_exact_before_truncation():
+    """The belief-propagation tensor network of bp_tn.py reproduces the exact
+    ladder while its bonds are untruncated (bond dimension 2**(T-1) <= chi)."""
+    import exact_dataset
+    from bp_tn import run
+
+    ladder = exact_dataset.load()
+    for rec in run((8, 8, 4, 1)):
+        assert rec["expval"] == pytest.approx(ladder[rec["T"]][8], abs=1e-9)

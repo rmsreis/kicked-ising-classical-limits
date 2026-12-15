@@ -158,6 +158,28 @@ def fig_chi_convergence_pi4():
     plt.close(fig)
 
 
+def t_val_depth() -> int:
+    import exact_dataset
+
+    return max(exact_dataset.load())
+
+
+def exact_validated_depths(pp_table) -> dict:
+    """{cap: T_val} against the exact ladder; empty if the ladder is absent."""
+    import exact_dataset
+    from exact_comparison import load_pauli
+
+    if not exact_dataset.DATASET.exists():
+        return {}
+    pauli = load_pauli()
+    out = {}
+    for cap in sorted({b for (_, b, _) in pauli}):
+        est = {(T, k): v for (th, b, T), v in pauli.items() if b == cap
+               for k in [int(round(th / (np.pi / 32)))]}
+        out[cap] = exact_dataset.score(est)["T_val"]
+    return out
+
+
 def fig_tc_vs_budget(pp_table, mps_table):
     """T_c(B) traced across budget tiers for both independent methods
     (each tier compared against its best-available reference tier, not its
@@ -187,6 +209,12 @@ def fig_tc_vs_budget(pp_table, mps_table):
         all_b = [b for b, _, _ in pp_curve]
         xs = np.geomspace(min(all_b), max(all_b), 100)
         axes[0].plot(xs, a * np.log(xs) + b0, "--", color="crimson", label=fr"fit: $a$={a:.2f}, $b$={b0:.2f}")
+    # Exact-referenced validated depth of every cap, the reference tier included,
+    # from the released ladder (results/exact_reference_q62.csv).
+    t_val = exact_validated_depths(pp_table)
+    if t_val:
+        axes[0].plot(*zip(*sorted(t_val.items())), "D", mfc="none", mec="black", ms=5.5, mew=0.9,
+                     label=fr"$T_{{\rm val}}$ (vs. exact, $T\leq{t_val_depth()}$)")
     axes[0].set_xscale("log")
     axes[0].set_xlabel(r"Pauli-propagation term cap $B$")
     axes[0].set_ylabel(r"$T_{\rm cons}(B,\varepsilon{=}0.02;B_{\rm ref})$")

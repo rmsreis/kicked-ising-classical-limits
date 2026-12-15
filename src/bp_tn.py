@@ -1,0 +1,193 @@
+"""Belief-propagation tensor-network state for <Z_q> on the heavy-hex circuit.
+
+The state is a tensor network with one tensor per qubit and one bond per
+heavy-hex edge, kept in the Vidal form (site tensors plus a weight vector on
+every bond). RX gates act on single tensors. Each RZZ gate doubles the bond
+it acts on; the bond is then truncated to at most `chi` values by a simple
+update, in which the weights on the neighbouring bonds stand in for the rest
+of the network. Expectation values are evaluated with belief propagation on
+the norm network: one positive matrix per directed edge is iterated to a
+fixed point and used as the environment of the measured site.
+
+This is the approach of Tindall et al. (PRX Quantum 5, 010308), written
+independently in numpy. It has two sources of error: the bond truncation,
+controlled by chi, and the tree approximation of the environment, which
+ignores the loops of the lattice and does not go away with chi.
+
+Usage: python bp_tn.py [--chis 16,32,64] [--tmax 10] [--workers 8]
+Writes results/bp_tn_q62.json (one record per angle, depth and chi).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import numpy as np
+
+from circuit import THETA_J
+from topology import heavy_hex_edges
+
+RESULTS = Path(__file__).resolve().parents[1] / "results"
+OUT = RESULTS / "bp_tn_q62.json"
+N = 127
+QUBIT = 62
+Z = np.diag([1.0, -1.0])
+
+
+class State:
+    """Site tensors gam[q] with axes (physical, bond to nbrs[q][0], ...) and
+    bond weights lam[frozenset((a, b))]."""
+
+    def __init__(self, edges):
+        self.edges = [tuple(e) for e in edges]
+        self.nbrs = {q: [] for q in range(N)}
+        for a, b in self.edges:
+            self.nbrs[a].append(b)
+            self.nbrs[b].append(a)
+        self.gam = {}
+        for q in range(N):
+            t = np.zeros((2,) + (1,) * len(self.nbrs[q]), dtype=complex)
+            t[(0,) + (0,) * len(self.nbrs[q])] = 1.0
+            self.gam[q] = t
+        self.lam = {frozenset(e): np.ones(1) for e in self.edges}
+        self.discarded = 0.0  # largest weight discarded in any one truncation
+
+    def axis(self, q, nb):
+        return 1 + self.nbrs[q].index(nb)
+
+    def scale(self, q, skip=None, power=1.0):
+        """gam[q] with the bond weights (to the given power) multiplied in,
+        except on the bond to `skip`."""
+        t = self.gam[q]
+        for nb in self.nbrs[q]:
+            if nb == skip:
+                continue
+            w = self.lam[frozenset((q, nb))] ** power
+            shape = [1] * t.ndim
+            shape[self.axis(q, nb)] = -1
+            t = t * w.reshape(shape)
+        return t
+
+    def rx(self, theta):
+        c, s = math.cos(theta / 2), math.sin(theta / 2)
+        u = np.array([[c, -1j * s], [-1j * s, c]])
+        for q in range(N):
+            self.gam[q] = np.tensordot(u, self.gam[q], axes=(1, 0))
+
+    def rzz(self, a, b, theta, chi):
+        """exp(-i theta/2 Z_a Z_b) = cos(theta/2) - i sin(theta/2) Z_a Z_b."""
+        key = frozenset((a, b))
+        lam = self.lam[key]
+        k = len(lam)
+        parts = {}
+        for q, other, coeffs in ((a, b, (math.cos(theta / 2), -1j * math.sin(theta / 2))), (b, a, (1.0, 1.0))):
+            t = np.moveaxis(self.scale(q, skip=other), self.axis(q, other), -1)
+            zt = t * np.array([1.0, -1.0]).reshape((2,) + (1,) * (t.ndim - 1))
+            grown = np.concatenate([coeffs[0] * t, coeffs[1] * zt], axis=-1)  # bond 2k
+            qmat, r = np.linalg.qr(grown.reshape(-1, 2 * k))
+            parts[q] = (qmat, r, grown.shape[:-1])
+        lam2 = np.concatenate([lam, lam])
+        u, s, vh = np.linalg.svd((parts[a][1] * lam2) @ parts[b][1].T, full_matrices=False)
+        keep = min(chi, int(np.sum(s > 1e-14 * s[0])))
+        self.discarded = max(self.discarded, float(np.sum(s[keep:] ** 2) / np.sum(s**2)))
+        s = s[:keep] / np.linalg.norm(s[:keep])
+        self.lam[key] = s
+        for q, other, m in ((a, b, u[:, :keep]), (b, a, vh[:keep].T)):
+            qmat, _, shape = parts[q]
+            t = (qmat @ m).reshape(shape + (keep,))
+            self.gam[q] = np.moveaxis(t, -1, self.axis(q, other))
+            # Divide the neighbouring weights back out.
+            for nb in self.nbrs[q]:
+                if nb == other:
+                    continue
+                w = self.lam[frozenset((q, nb))]
+                shape_w = [1] * self.gam[q].ndim
+                shape_w[self.axis(q, nb)] = -1
+                self.gam[q] = self.gam[q] / w.reshape(shape_w)
+
+    def step(self, theta_h, chi):
+        for a, b in self.edges:
+            self.rzz(a, b, THETA_J, chi)
+        self.rx(theta_h)
+
+    def expect_z(self, q0, tol=1e-10, max_iter=500):
+        """<Z_q0> with a belief-propagation environment; returns (value, iterations)."""
+        site = {q: self.scale(q, power=0.5) for q in range(N)}
+        msg = {}
+        for a, b in self.edges:
+            d = len(self.lam[frozenset((a, b))])
+            msg[(a, b)] = np.eye(d, dtype=complex) / d
+            msg[(b, a)] = np.eye(d, dtype=complex) / d
+
+        def absorb(q, skip):
+            """Contract the incoming messages into site[q] (ket side), except from `skip`."""
+            t = site[q]
+            for nb in self.nbrs[q]:
+                if nb == skip:
+                    continue
+                ax = self.axis(q, nb)
+                t = np.moveaxis(np.tensordot(t, msg[(nb, q)], axes=(ax, 0)), -1, ax)
+            return t
+
+        for it in range(1, max_iter + 1):
+            diff = 0.0
+            for (a, b) in list(msg):
+                ax = self.axis(a, b)
+                ket = np.moveaxis(absorb(a, b), ax, -1)
+                bra = np.moveaxis(site[a].conj(), ax, -1)
+                d = ket.shape[-1]
+                new = ket.reshape(-1, d).T @ bra.reshape(-1, d)
+                new = (new + new.conj().T) / 2
+                new /= np.trace(new).real
+                diff = max(diff, float(np.abs(new - msg[(a, b)]).max()))
+                msg[(a, b)] = new
+            if diff < tol:
+                break
+        ket = absorb(q0, None)
+        bra = site[q0].conj()
+        rho = ket.reshape(2, -1) @ bra.reshape(2, -1).T
+        return float((np.trace(Z @ rho) / np.trace(rho)).real), it
+
+
+def run(args):
+    k, chi, t_max, t_min = args
+    theta = k * math.pi / 32
+    state = State(heavy_hex_edges(N))
+    out = []
+    t0 = time.process_time()
+    for T in range(1, t_max + 1):
+        state.step(theta, chi)
+        if T >= t_min:
+            val, iters = state.expect_z(QUBIT)
+            out.append({"T": T, "k": k, "theta_h": theta, "chi": chi, "expval": val, "bp_iterations": iters,
+                        "max_bond": max(len(v) for v in state.lam.values()),
+                        "max_discarded_weight": state.discarded, "cpu_s": time.process_time() - t0})
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--chis", default="16,32,64")
+    ap.add_argument("--angles", default=",".join(str(k) for k in range(17)))
+    ap.add_argument("--tmax", type=int, default=10)
+    ap.add_argument("--tmin", type=int, default=1)
+    ap.add_argument("--workers", type=int, default=8)
+    a = ap.parse_args()
+    chis = [int(c) for c in a.chis.split(",")]
+    jobs = [(int(k), chi, a.tmax, a.tmin) for chi in chis for k in a.angles.split(",")]
+    records = json.loads(OUT.read_text()) if OUT.exists() else []
+    with ProcessPoolExecutor(a.workers) as ex:
+        futs = [ex.submit(run, j) for j in jobs]
+        for n, f in enumerate(as_completed(futs), 1):
+            new = f.result()
+            fresh = {(r["T"], r["k"], r["chi"]) for r in new}
+            records = [r for r in records if (r["T"], r["k"], r["chi"]) not in fresh] + new
+            OUT.write_text(json.dumps(sorted(records, key=lambda r: (r["chi"], r["k"], r["T"])), indent=1))
+            print(f"{n}/{len(jobs)} chi={new[0]['chi']} k={new[0]['k']} cpu {new[-1]['cpu_s']:.0f}s", flush=True)

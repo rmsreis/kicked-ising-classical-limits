@@ -29,7 +29,10 @@ $10^{-10}$ wherever both were run (T = 7, 9 and 10), and at T = 9 it agrees
 with the values published by Begušić, Gray and Chan (Sci. Adv. 10,
 eadk4321, 2024; data at [Zenodo](https://doi.org/10.5281/zenodo.10223349))
 to $1.8\times10^{-5}$ at all 17 angles, which is the precision of the
-published single-precision numbers. T = 11 would need about $10^{17.5}$
+published single-precision numbers. At T = 10 the two central angles,
+$7\pi/32$ and $\pi/4$, were also contracted with the h = 2 split (10 terms,
+24 core-hours per angle), which agrees with h = 3 to $2\times10^{-15}$.
+T = 11 would need about $10^{17.5}$
 operations per angle, some $4\times10^5$ times the T = 10 cost, and was not
 attempted. The whole ladder is in `results/exact_reference_q62.csv`, and
 `python src/exact_dataset.py score my_results.csv` scores any method
@@ -93,6 +96,70 @@ While the bonds are untruncated ($2^{T-1}\le\chi$) the only error is the
 tree approximation of the environment, which is below $10^{-10}$ through
 T = 6, $2\times10^{-5}$ at T = 7 and $8\times10^{-5}$ at T = 8. The
 $\chi=128$ row covers the 15 interior angles, measured from T = 8.
+Run with no truncation on the backward light cone of the qubit
+(`--lightcone --chis 0`), the network is within $7\times10^{-5}$ of the
+exact values at T = 9 and within $2\times10^{-4}$ at T = 10 (seven central
+angles), so its error there is almost all truncation.
+
+### Two other observables
+
+The same test through T = 9 on $\langle Z_{53}\rangle$ (a two-neighbour
+qubit) and $\langle Z_{26}\rangle$ (a three-neighbour qubit in the second
+row), with exact values from `src/tn_exact.py --qubit`. Maximum error over
+the 17 angles; the network rows are light-cone runs:
+
+| Qubit | Method | T=5 | T=6 | T=7 | T=8 | T=9 |
+|---|---|---|---|---|---|---|
+| 62 | cap 1e5 | 0.0030 | 0.0085 | **0.037** | 0.019 | **0.063** |
+| 62 | cap 1e6 | 0.0029 | 0.0043 | 0.012 | **0.022** | 0.0088 |
+| 62 | threshold 1e-4 | 0.0025 | 0.0038 | 0.0074 | 0.019 | 0.016 |
+| 62 | network, chi=64 | <1e-10 | <1e-10 | 2e-5 | 0.017 | 0.0056 |
+| 53 | cap 1e5 | 0.0063 | 0.0069 | 0.014 | **0.041** | **0.029** |
+| 53 | cap 1e6 | 0.0013 | 0.0070 | 0.0052 | 0.011 | **0.021** |
+| 53 | threshold 1e-4 | 0.0014 | 0.0062 | 0.0058 | 0.017 | 0.014 |
+| 53 | network, chi=64 | <1e-10 | <1e-10 | 1e-4 | 0.012 | 0.0026 |
+| 26 | cap 1e5 | 0.0041 | 0.011 | **0.042** | 0.019 | **0.086** |
+| 26 | cap 1e6 | 0.0029 | 0.0041 | 0.014 | **0.027** | **0.020** |
+| 26 | threshold 1e-4 | 0.0025 | 0.0045 | 0.0072 | **0.025** | **0.024** |
+| 26 | network, chi=64 | <1e-10 | <1e-10 | 5e-5 | 0.017 | 0.0037 |
+
+The depth a Pauli budget can be trusted to changes with the qubit, and the
+threshold code, inside 2% through T = 9 on qubits 62 and 53, is outside it
+on qubit 26 at T = 8 and 9. The network is inside 2% on all three at
+$\chi=32$, 64 and 128. Its truncation error is irregular near
+$15\pi/32$: at $\chi=64$ the T = 8 error is three to five times the T = 9
+error, and on qubit 62 at T = 10 the light-cone run at $\chi=128$ (0.014)
+is worse than at $\chi=64$ (0.0071). The cause is not known.
+
+### Does a convergence test catch the failures?
+
+Usually there is no exact value, and a run is trusted when a second run with
+more resources agrees with it. Graded against the exact values on
+$\langle Z_{62}\rangle$ at T = 5 to 10 (all pairs of the 16 Pauli caps,
+agreement within 0.02 at every interior angle):
+
+| Ratio of caps | Pairs | Agree | Agree, but the larger cap is outside 2% |
+|---|---|---|---|
+| 1-2 | 84 | 82 | 53 |
+| 2-5 | 186 | 116 | 64 |
+| 5-10 | 114 | 41 | 17 |
+| 10-50 | 210 | 48 | 11 |
+| 50-500 | 126 | 19 | 0 |
+
+A run's own lost operator norm did better. The rule "accept if at most 1% of
+the squared norm is lost" was chosen on qubit 62; on qubits 53 and 26, where
+it was not fitted, it accepted 104 of 251 truncated results and none of them
+was outside 2%. It also rejected 132 that were fine.
+
+### Twenty steps
+
+No exact value exists at T = 20, so this compares approximations only. The
+caps $5\times10^5$ and $10^6$ agree with each other to 0.009 on the whole
+grid, yet at $7\pi/32$ they give 0.230 and 0.234 where five published
+tensor-network and sparse Pauli results lie between 0.509 and 0.537. At that
+angle the $10^6$ cap had already lost 14.5% of the squared norm by T = 10.
+The tensor-network state at $\chi=64$, inside 2% through T = 10, is up to
+0.12 above every published value at T = 20.
 
 The discarded Pauli coefficient mass is a rigorous upper bound on the
 error (each truncation removes an operator whose norm is at most its
@@ -196,7 +263,22 @@ pip install -r requirements.txt
   truncated to `chi` by simple update, and expectation values from a
   belief-propagation environment (the approach of Tindall et al., written
   here in numpy). Writes `results/bp_tn_q62.json`; `src/external_methods.py`
-  scores it when present.
+  scores it when present. With `--lightcone --qubit q` it evolves only the
+  backward light cone of qubit `q` (`--chis 0` for no truncation) and writes
+  `results/bp_tn_cone_q{q}.json`.
+- `src/qubit_study.py` — repeats the test on another single-site observable:
+  `run` does the capped Pauli propagation, `score` compares it, the
+  threshold code and the tensor network with exact values from
+  `src/tn_exact.py --qubit q`.
+- `src/convergence_tests.py` — counts how often agreement between two runs of
+  one method gives the right verdict, and tests the lost-norm rule on qubits
+  53 and 26.
+- `src/twenty_steps.py` — compares the Pauli caps and the tensor network at
+  T = 20 with published values. Those of Begušić, Gray & Chan are in
+  `results/external/`. Those of Tindall et al. are not included, because
+  their repository states no licence: download `Z62TrotterSteps20BPTNS.npz`
+  from [JoeyT1994/BP-TNS-Data](https://github.com/JoeyT1994/BP-TNS-Data)
+  into `results/external/`. The script skips those columns without it.
 - `src/spd_external.py` — runs Begušić's public sparse Pauli dynamics code
   (github.com/tbegusic/spd, GPL-3.0, not included here; pass a clone with
   `--spd-path`) on this circuit at chosen coefficient thresholds and writes
@@ -263,7 +345,7 @@ pip install -r requirements.txt
   statevector on small systems and on the real 127-qubit topology, the
   independently-rederived RZZ Clifford table vs. Qiskit's gate matrix, and
   stabilizer-vs-exact at the Clifford points. Run with `pytest tests/`
-  (38 tests).
+  (40 tests).
 - `results/` — sweep output (JSON) and figures (`results/figures/`).
 - `report/` — manuscript draft and report source. Kept local-only
   (gitignored, not pushed to this public repo).
@@ -271,7 +353,7 @@ pip install -r requirements.txt
 ## Reproducing
 
 ```
-python3 -m pytest tests/                          # correctness checks (38 tests)
+python3 -m pytest tests/                          # correctness checks (40 tests)
 python3 src/sweep.py --method both                 # coarse theta x T x budget sweep (T up to 24)
 python3 src/fine_sweep.py                            # dense T=1..10 MPS sweep
 python3 src/fine_sweep_retry.py                        # backfill any crashed points (rerun until 0 missing)
@@ -288,6 +370,15 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/tn_exact.py 9 --h 3 --worke
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/tn_exact.py 10 --h 3 --workers 6 --repeats 256   # exact reference, T=10 (about a day)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/bp_tn.py --chis 16,32,64 --tmin 5   # belief-propagation tensor network, T=5-10 (2.7 core-hours)
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/bp_tn.py --chis 128 --angles 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 --tmin 8 --workers 4   # chi=128 (15 core-hours, several GB per worker)
+for q in 53 26; do                                           # the same test on two other qubits, T=5-9
+  python3 src/qubit_study.py run --qubit $q
+  for T in 5 6 7 8 9; do python3 src/tn_exact.py $T --h 3 --qubit $q --workers 5; done
+  python3 src/bp_tn.py --lightcone --qubit $q --chis 0,32,64,128 --tmin 5 --tmax 9 --workers 3
+  python3 src/qubit_study.py score --qubit $q
+done
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/bp_tn.py --chis 32,64 --tmin 11 --tmax 20 --workers 4   # tensor network at T=20 (8.7 core-hours)
+python3 src/convergence_tests.py                            # how often a convergence test is right
+python3 src/twenty_steps.py                                 # T=20 against published values
 python3 src/exact_dataset.py build                          # collect the exact ladder into one CSV
 python3 src/exact_comparison.py                             # every tier vs. the exact reference
 git clone https://github.com/tbegusic/spd /path/to/spd       # external code, GPL-3.0, kept outside this repo

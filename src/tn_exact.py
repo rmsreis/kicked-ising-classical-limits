@@ -23,9 +23,9 @@ dependencies of the rest of the repository:
     python -m venv --system-site-packages .venv-tn
     .venv-tn/bin/pip install cotengra cotengrust kahypar autoray
 
-Usage: python tn_exact.py T --h H [--angles i,j,...] [--workers N] [--repeats R]
+Usage: python tn_exact.py T --h H [--angles i,j,...] [--workers N] [--repeats R] [--qubit Q]
        python tn_exact.py T --h H --rehearse   (cost estimate only)
-Writes results/tn_exact_T{T}_q62.json; per-support partial sums are kept in
+Writes results/tn_exact_T{T}_q{Q}.json; per-support partial sums are kept in
 results/tn_work/ so an interrupted run resumes.
 """
 from __future__ import annotations
@@ -183,7 +183,7 @@ def group_task(args):
     return out
 
 
-def expansions(h: int, angle_idx: list[int]):
+def expansions(h: int, angle_idx: list[int], qubit: int = QUBIT):
     """Group the strings of the h-step Heisenberg operator by support.
 
     Returns {support tuple: (rows, [coeff array per angle])}. The set of
@@ -194,7 +194,7 @@ def expansions(h: int, angle_idx: list[int]):
     edges = heavy_hex_edges(127)
     per_angle = []
     for k in angle_idx:
-        sup, ops, co = operator_strings(heisenberg_operator(edges, k * math.pi / 32, h, QUBIT))
+        sup, ops, co = operator_strings(heisenberg_operator(edges, k * math.pi / 32, h, qubit))
         per_angle.append({tuple((q, int(o)) for q, o in zip(sup, row) if o): c for row, c in zip(ops, co)})
     keys = sorted(set().union(*[set(d) for d in per_angle]))
     groups: dict = {}
@@ -215,6 +215,7 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--repeats", type=int, default=16)
     ap.add_argument("--rehearse", action="store_true")
+    ap.add_argument("--qubit", type=int, default=QUBIT, help="measured qubit (default 62)")
     ap.add_argument("--sample", type=int, default=0, help="rehearse only this many supports (largest first)")
     a = ap.parse_args()
     s = a.T - a.h
@@ -224,12 +225,13 @@ if __name__ == "__main__":
     for k_one in ([all_angles] if a.rehearse else [[k] for k in all_angles]):
         angle_idx = k_one
         thetas = [k * math.pi / 32 for k in angle_idx]
-        groups = expansions(a.h, angle_idx)
+        groups = expansions(a.h, angle_idx, a.qubit)
         n_strings = sum(len(r) for r, _ in groups.values())
         print(f"T={a.T} split ({a.h},{s}): {n_strings} strings on {len(groups)} supports, {len(angle_idx)} angles", flush=True)
 
         WORK.mkdir(parents=True, exist_ok=True)
-        work = WORK / f"T{a.T}_h{a.h}_angles{'-'.join(map(str, angle_idx))}.jsonl"
+        tag = "" if a.qubit == QUBIT else f"q{a.qubit}_"
+        work = WORK / f"{tag}T{a.T}_h{a.h}_angles{'-'.join(map(str, angle_idx))}.jsonl"
         done = {}
         if work.exists() and not a.rehearse:
             for line in work.read_text().splitlines():
@@ -256,7 +258,7 @@ if __name__ == "__main__":
               f"{max(r['log10_flops'] for r in res):.2f}, log10 total flops "
               f"{'per angle ' if a.rehearse else ''}{math.log10(flops):.2f}", flush=True)
         if not a.rehearse:
-            out_path = RESULTS / f"tn_exact_T{a.T}_q62.json"
+            out_path = RESULTS / f"tn_exact_T{a.T}_q{a.qubit}.json"
             records = json.loads(out_path.read_text()) if out_path.exists() else []
             for j, k in enumerate(angle_idx):
                 val = float(sum(r["sums"][j] for r in res))
@@ -265,5 +267,5 @@ if __name__ == "__main__":
                                 "n_strings": n_strings, "n_supports": len(groups),
                                 "max_width": max(r["width"] for r in res),
                                 "runtime_core_s": sum(r["search_s"] + r["contract_s"] for r in res) / len(angle_idx)})
-                print(f"  k={k} <Z_{QUBIT}> = {val:.12f}", flush=True)
+                print(f"  k={k} <Z_{a.qubit}> = {val:.12f}", flush=True)
             out_path.write_text(json.dumps(sorted(records, key=lambda x: (x["h"], x["k"])), indent=1))

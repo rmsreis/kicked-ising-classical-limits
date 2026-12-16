@@ -273,6 +273,9 @@ pip install -r requirements.txt
 - `src/convergence_tests.py` — counts how often agreement between two runs of
   one method gives the right verdict, and tests the lost-norm rule on qubits
   53 and 26.
+- `src/schematic.py` — draws the summary figure (`results/figures/schematic.pdf`):
+  the exact split, what a convergence test can miss, and the three method
+  families at T = 10, $7\pi/32$.
 - `src/twenty_steps.py` — compares the Pauli caps and the tensor network at
   T = 20 with published values. Those of Begušić, Gray & Chan are in
   `results/external/`. Those of Tindall et al. are not included, because

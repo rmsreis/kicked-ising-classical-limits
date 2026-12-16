@@ -34,7 +34,7 @@ OUT = Path(__file__).resolve().parents[1] / "results" / "spd_external_q62.json"
 NQ, N_ZZ, QUBIT = 127, 144, 62
 
 
-def run_point(spd_path: str, T: int, k: int, threshold: float) -> dict:
+def run_point(spd_path: str, T: int, k: int, threshold: float, qubit: int = QUBIT) -> dict:
     sys.path.insert(0, spd_path)
     import numpy as np
     from qiskit.quantum_info import PauliList
@@ -43,7 +43,7 @@ def run_point(spd_path: str, T: int, k: int, threshold: float) -> dict:
     from spd.SparsePauliDynamics import Simulation
 
     t0 = time.time()
-    observable = PauliList([pauli_op_XYZ([[], [], [QUBIT]], NQ)])
+    observable = PauliList([pauli_op_XYZ([[], [], [qubit]], NQ)])
     prep = op_seq_layers(T, coupling_list(), 0.0, NQ, N_ZZ)
     prep.reduce_clifford()
     ops = extract_non_clifford(prep)
@@ -83,7 +83,9 @@ if __name__ == "__main__":
     ap.add_argument("--thresholds", default="1e-3")
     ap.add_argument("--angles", default=",".join(str(k) for k in range(17)))
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--qubit", type=int, default=QUBIT)
     args = ap.parse_args()
+    OUT = OUT.with_name(f"spd_external_q{args.qubit}.json")
 
     rows = json.loads(OUT.read_text()) if OUT.exists() else []
     done = {(r["T"], r["k"], r["threshold"]) for r in rows}
@@ -95,7 +97,7 @@ if __name__ == "__main__":
         if (T, k, thr) not in done
     ]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(run_point, args.spd_path, *job) for job in jobs]
+        futures = [pool.submit(run_point, args.spd_path, *job, args.qubit) for job in jobs]
         for fut in as_completed(futures):
             r = fut.result()
             rows.append(r)

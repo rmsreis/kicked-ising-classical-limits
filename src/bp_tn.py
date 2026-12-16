@@ -14,8 +14,18 @@ independently in numpy. It has two sources of error: the bond truncation,
 controlled by chi, and the tree approximation of the environment, which
 ignores the loops of the lattice and does not go away with chi.
 
+With --lightcone only the gates in the backward light cone of the measured
+qubit are applied, which changes nothing in the exact value and keeps the
+bonds far from that qubit small; one evolution is then needed per depth.
+With --chis 0 no bond is truncated, so the only error left is that of the
+environment. Bonds then reach 2**(T-1) next to the measured qubit, and
+T = 10 needs about 15 GB.
+
 Usage: python bp_tn.py [--chis 16,32,64] [--tmax 10] [--workers 8]
-Writes results/bp_tn_q62.json (one record per angle, depth and chi).
+       python bp_tn.py --lightcone --chis 0 --tmin 5 --tmax 10 [--qubit 62]
+Writes results/bp_tn_q{qubit}.json (one record per angle, depth and chi);
+light-cone runs go to results/bp_tn_cone_q{qubit}.json, with chi = 0 for
+untruncated bonds.
 """
 from __future__ import annotations
 
@@ -57,6 +67,7 @@ class State:
             t[(0,) + (0,) * len(self.nbrs[q])] = 1.0
             self.gam[q] = t
         self.lam = {frozenset(e): np.ones(1) for e in self.edges}
+        self.plain = False  # True: bonds are never truncated and carry no weights
         self.discarded = 0.0  # largest weight discarded in any one truncation
 
     def axis(self, q, nb):
@@ -66,6 +77,8 @@ class State:
         """gam[q] with the bond weights (to the given power) multiplied in,
         except on the bond to `skip`."""
         t = self.gam[q]
+        if self.plain:
+            return t
         for nb in self.nbrs[q]:
             if nb == skip:
                 continue
@@ -75,11 +88,20 @@ class State:
             t = t * w.reshape(shape)
         return t
 
-    def rx(self, theta):
+    def rx(self, theta, sites=None):
         c, s = math.cos(theta / 2), math.sin(theta / 2)
         u = np.array([[c, -1j * s], [-1j * s, c]])
-        for q in range(N):
+        for q in range(N) if sites is None else sites:
             self.gam[q] = np.tensordot(u, self.gam[q], axes=(1, 0))
+
+    def rzz_plain(self, a, b, theta):
+        """The same gate with the bond doubled and nothing else done."""
+        key = frozenset((a, b))
+        for q, other, coeffs in ((a, b, (math.cos(theta / 2), -1j * math.sin(theta / 2))), (b, a, (1.0, 1.0))):
+            t = self.gam[q]
+            zt = t * np.array([1.0, -1.0]).reshape((2,) + (1,) * (t.ndim - 1))
+            self.gam[q] = np.concatenate([coeffs[0] * t, coeffs[1] * zt], axis=self.axis(q, other))
+        self.lam[key] = np.ones(2 * len(self.lam[key]))
 
     def rzz(self, a, b, theta, chi):
         """exp(-i theta/2 Z_a Z_b) = cos(theta/2) - i sin(theta/2) Z_a Z_b."""
@@ -156,6 +178,33 @@ class State:
         return float((np.trace(Z @ rho) / np.trace(rho)).real), it
 
 
+def run_cone(args):
+    """One depth, gates restricted to the backward light cone of `qubit`;
+    chi = 0 leaves every bond untruncated."""
+    k, chi, T, qubit = args
+    theta = k * math.pi / 32
+    state = State(heavy_hex_edges(N))
+    state.plain = chi == 0
+    active = [set() for _ in range(T + 1)]
+    active[T] = {qubit}
+    for t in range(T, 0, -1):
+        active[t - 1] = set(active[t]).union(*[state.nbrs[q] for q in active[t]])
+    t0 = time.process_time()
+    for t in range(1, T + 1):
+        if t > 1:  # the first RZZ layer acts on |0...0> and is a global phase
+            for a, b in state.edges:
+                if a in active[t] or b in active[t]:
+                    if state.plain:
+                        state.rzz_plain(a, b, THETA_J)
+                    else:
+                        state.rzz(a, b, THETA_J, chi)
+        state.rx(theta, sorted(active[t]))
+    val, iters = state.expect_z(qubit)
+    return [{"T": T, "k": k, "theta_h": theta, "chi": chi, "qubit": qubit, "expval": val, "bp_iterations": iters,
+             "max_bond": max(len(v) for v in state.lam.values()),
+             "max_discarded_weight": state.discarded, "cpu_s": time.process_time() - t0}]
+
+
 def run(args):
     k, chi, t_max, t_min = args
     theta = k * math.pi / 32
@@ -179,15 +228,25 @@ if __name__ == "__main__":
     ap.add_argument("--tmax", type=int, default=10)
     ap.add_argument("--tmin", type=int, default=1)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--lightcone", action="store_true")
+    ap.add_argument("--qubit", type=int, default=QUBIT)
+    ap.add_argument("--tag", default="", help="suffix for the output file, to keep concurrent runs apart")
     a = ap.parse_args()
     chis = [int(c) for c in a.chis.split(",")]
-    jobs = [(int(k), chi, a.tmax, a.tmin) for chi in chis for k in a.angles.split(",")]
-    records = json.loads(OUT.read_text()) if OUT.exists() else []
+    if a.lightcone:
+        OUT = RESULTS / f"bp_tn_cone_q{a.qubit}{a.tag}.json"
+        jobs = [(int(k), chi, T, a.qubit) for chi in chis for T in range(a.tmin, a.tmax + 1) for k in a.angles.split(",")]
+        fn = run_cone
+    else:
+        assert a.qubit == QUBIT, "full-network runs measure qubit 62; use --lightcone for others"
+        jobs = [(int(k), chi, a.tmax, a.tmin) for chi in chis for k in a.angles.split(",")]
+        fn = run
     with ProcessPoolExecutor(a.workers) as ex:
-        futs = [ex.submit(run, j) for j in jobs]
+        futs = [ex.submit(fn, j) for j in jobs]
         for n, f in enumerate(as_completed(futs), 1):
             new = f.result()
             fresh = {(r["T"], r["k"], r["chi"]) for r in new}
+            records = json.loads(OUT.read_text()) if OUT.exists() else []
             records = [r for r in records if (r["T"], r["k"], r["chi"]) not in fresh] + new
             OUT.write_text(json.dumps(sorted(records, key=lambda r: (r["chi"], r["k"], r["T"])), indent=1))
-            print(f"{n}/{len(jobs)} chi={new[0]['chi']} k={new[0]['k']} cpu {new[-1]['cpu_s']:.0f}s", flush=True)
+            print(f"{n}/{len(jobs)} chi={new[0]['chi']} T={new[-1]['T']} k={new[0]['k']} cpu {new[-1]['cpu_s']:.0f}s", flush=True)

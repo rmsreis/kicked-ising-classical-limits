@@ -3,5 +3,8 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 
+# Third-party data with no stated licence; see src/twenty_steps.py for the source.
+results/external/Z62TrotterSteps20BPTNS.npz
+
 # Kept local-only, not pushed to the public repo (per explicit instruction).
 report/

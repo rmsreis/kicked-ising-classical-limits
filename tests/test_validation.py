@@ -75,3 +75,19 @@ def test_bp_tensor_network_is_exact_before_truncation():
     ladder = exact_dataset.load()
     for rec in run((8, 8, 4, 1)):
         assert rec["expval"] == pytest.approx(ladder[rec["T"]][8], abs=1e-9)
+
+
+@pytest.mark.parametrize("qubit", [53, 26])
+def test_other_qubits_exact_values_match_untruncated_tensor_network(qubit):
+    """The exact Z_53 and Z_26 values stored by tn_exact.py agree at T=5 with an
+    untruncated light-cone tensor network, which is a separate calculation and
+    has no loop error at that depth."""
+    import json
+    from pathlib import Path
+    from bp_tn import run_cone
+
+    path = Path(__file__).resolve().parents[1] / "results" / f"tn_exact_T5_q{qubit}.json"
+    exact = {r["k"]: r["expval"] for r in json.loads(path.read_text())}
+    for k in (5, 8, 11):
+        rec = run_cone((k, 0, 5, qubit))[-1]
+        assert rec["T"] == 5 and rec["expval"] == pytest.approx(exact[k], abs=1e-9)

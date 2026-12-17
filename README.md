@@ -138,18 +138,26 @@ more resources agrees with it. Graded against the exact values on
 $\langle Z_{62}\rangle$ at T = 5 to 10 (all pairs of the 16 Pauli caps,
 agreement within 0.02 at every interior angle):
 
-| Ratio of caps | Pairs | Agree | Agree, but the larger cap is outside 2% |
-|---|---|---|---|
-| 1-2 | 84 | 82 | 53 |
-| 2-5 | 186 | 116 | 64 |
-| 5-10 | 114 | 41 | 17 |
-| 10-50 | 210 | 48 | 11 |
-| 50-500 | 126 | 19 | 0 |
+| Ratio of caps | Pairs | Larger cap outside 2% | Agree | Agree, but the larger cap is outside 2% |
+|---|---|---|---|---|
+| 1-2 | 84 | 55 | 82 | 53 |
+| 2-5 | 186 | 114 | 116 | 64 |
+| 5-10 | 114 | 63 | 41 | 17 |
+| 10-50 | 210 | 92 | 48 | 11 |
+| 50-500 | 126 | 40 | 19 | 0 |
 
-A run's own lost operator norm did better. The rule "accept if at most 1% of
-the squared norm is lost" was chosen on qubit 62; on qubits 53 and 26, where
-it was not fitted, it accepted 104 of 251 truncated results and none of them
-was outside 2%. It also rejected 132 that were fine.
+Below a factor of two, the runs that agree are wrong as often as all the runs
+(65%), so agreement says nothing there.
+
+A run's own lost operator norm gives a stricter rule. "Accept a result if at
+most 1% of the squared norm is lost" was chosen on qubit 62; on qubits 53 and
+26, where it was not fitted, it accepted 104 of 251 truncated single-angle
+results and none of them was outside 2%. It also rejected 132 that were fine,
+and as a test of a whole angle grid it accepts almost nothing (1 of 96 runs on
+qubit 62). Neither rule is better in every use: when both accept the same
+number of single-angle results (caps a factor of 5 to 10 apart), the lost norm
+admits fewer failures at 505 acceptances (0 against 2) and more at 1305 (160
+against 84). At a tolerance of 1% the same limit admits 18 failures in 409.
 
 ### Twenty steps
 
@@ -166,11 +174,12 @@ error (each truncation removes an operator whose norm is at most its
 coefficient mass, and the remaining unitary layers preserve operator norm).
 It is very loose: against the exact values it overestimates the error by a
 median factor above $10^4$ and certifies the 2% tolerance only through
-T = 4. The squared operator norm lost to truncation is a better
-screen in practice: over 1426 truncated (cap, angle, depth) points at
-T = 5 to 10, no run that lost at most 1% was outside the tolerance, but the
-rule rejects about half of the runs that were inside, and the threshold
-was chosen after the fact (the first failure sits at a loss of 1.1%).
+T = 4. The squared operator norm lost to truncation is more useful: over 1270
+truncated (cap, angle, depth) points at T = 5 to 10, no result that lost at
+most 1% was outside the tolerance, but the rule rejects 673 of the 1082 that
+were inside, and the limit was chosen after the fact (the first failure sits
+at a loss of 1.1%). Above that limit the size of the loss does not rank the
+errors at T = 9 and 10 (Spearman 0.07 and 0.01).
 See `src/error_bound.py` and `src/mechanism.py`. The older
 chi=64-vs-chi=32 criterion printed by `src/analysis.py` as `T*` gives 4;
 `src/workstation_boundary.py` shows that gap is driven by the chi=32 tier.

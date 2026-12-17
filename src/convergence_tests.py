@@ -7,15 +7,22 @@ by at most EPS at all 17 angles. This script counts how often that verdict
 agrees with the exact error of the higher setting.
 
 It also applies the lost-norm screen, 1 - norm_sq <= 0.01, chosen on qubit 62,
-to the capped Pauli runs on qubits 53 and 26, where it was not fitted.
+to the capped Pauli runs on qubits 53 and 26, where it was not fitted, and
+compares the two rules on equal terms: per angle and per whole grid, on the
+same larger runs, with the share of those runs that is wrong anyway, with both
+rules accepting the same number of results, at three tolerances, and with
+three runs instead of two.
 
 Usage: python src/convergence_tests.py
 """
 from __future__ import annotations
 
+import itertools
 import json
 import math
 from pathlib import Path
+
+import numpy as np
 
 import exact_dataset
 from qubit_study import load_exact
@@ -23,6 +30,8 @@ from qubit_study import load_exact
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 EPS = 0.02
 SCREEN = 0.01
+ACTIVE = 1e-9  # truncation counts as active when the lost norm exceeds this
+RATIOS = ((1, 2), (2, 5), (5, 10), (10, 50), (50, 501))
 
 
 def read(name):
@@ -64,6 +73,79 @@ def exact(q: int) -> dict:
 def worst(a, b, T):
     ks = [k for k in range(1, 16) if (T, k) in a and (T, k) in b]
     return max(abs(a[T, k] - b[T, k]) for k in ks) if len(ks) == 15 else None
+
+
+def capped(q: int):
+    """(caps, depths, f) with f(cap, T) = values, lost norm and error at the 15 interior angles."""
+    ex, g = exact(q), {}
+    depths = range(5, 11 if q == 62 else 10)
+    for r in read("pauli_norm_T10_q62.json" if q == 62 else f"pauli_prop_caps_q{q}.json"):
+        if 1 <= index(r) <= 15:
+            for T in depths:
+                g[r["budget_terms"], T, index(r)] = (
+                    r["expval"][T], 1 - r["norm_sq"][T], abs(r["expval"][T] - ex[T, index(r)]))
+    return sorted({b for b, _, _ in g}), depths, lambda b, T: np.array([g[b, T, k] for k in range(1, 16)]).T
+
+
+def count(accept, bad) -> str:
+    return f"{int(np.sum(accept))} accepted, {int(np.sum(accept & bad))} wrongly"
+
+
+def lowest(score, m):
+    """Accept the m results with the smallest score."""
+    keep = np.zeros(len(score), bool)
+    keep[np.argsort(score, kind="stable")[:m]] = True
+    return keep
+
+
+def equal_terms(q: int, eps: float) -> None:
+    caps, depths, f = capped(q)
+    print(f"\nZ_{q}, tolerance {eps}: both rules on the same larger runs")
+    for lo, hi in RATIOS:
+        angle, grid = [], []
+        for T in depths:
+            for a, b in itertools.combinations(caps, 2):
+                if lo <= b / a < hi:
+                    v, lost, err = f(b, T)
+                    gap = abs(v - f(a, T)[0])
+                    grid.append((gap.max(), lost.max(), err.max() > eps))
+                    angle += [r for r in zip(gap, lost, err > eps) if r[1] > ACTIVE]
+        for name, rows in (("grids ", grid), ("angles", angle)):
+            if not rows:
+                continue
+            gap, lost, bad = np.array(rows, float).T
+            bad = bad > 0
+            agree, screen = gap <= eps, lost <= SCREEN
+            print(f"  ratio {lo}-{hi} {name}: {len(bad)} tests, {bad.sum()} outside anyway | agreement {count(agree, bad)}"
+                  f" | lost norm {count(screen, bad)}"
+                  f" | lost norm, as many as agreement: {count(lowest(lost, agree.sum()), bad)}"
+                  f" | agreement, as many as lost norm: {count(lowest(gap, screen.sum()), bad)}")
+    rows = np.hstack([f(b, T) for b in caps for T in depths])
+    rows = rows[:, rows[1] > ACTIVE]
+    print(f"  distinct results, angles: {rows.shape[1]}, {(rows[2] > eps).sum()} outside | "
+          f"lost norm {count(rows[1] <= SCREEN, rows[2] > eps)}")
+    worst_of = np.array([f(b, T)[1:].max(axis=1) for b in caps for T in depths]).T
+    print(f"  distinct results, grids: {worst_of.shape[1]}, {(worst_of[1] > eps).sum()} outside | "
+          f"lost norm {count(worst_of[0] <= SCREEN, worst_of[1] > eps)}")
+
+
+def three_runs(eps: float) -> None:
+    caps, depths, f = capped(62)
+    print(f"\nZ_62, tolerance {eps}: three runs that all agree, against the outer two alone")
+    for lo, hi in ((1, 2), (2, 5), (5, 10), (10, 501)):
+        grid, angle = [], []
+        for T in depths:
+            for a, b, c in itertools.combinations(caps, 3):
+                if lo <= b / a < hi and lo <= c / b < hi:
+                    va, vb, (vc, lost, err) = f(a, T)[0], f(b, T)[0], f(c, T)
+                    outer = abs(va - vc) <= eps
+                    every = outer & (abs(va - vb) <= eps) & (abs(vb - vc) <= eps)
+                    grid.append((every.all(), outer.all(), err.max() > eps))
+                    angle += [r for r in zip(every, outer, err > eps, lost) if r[3] > ACTIVE]
+        for name, rows in (("grids ", grid), ("angles", angle)):
+            every, outer, bad = (np.array(x, bool) for x in list(zip(*rows))[:3])
+            print(f"  step ratio {lo}-{hi} {name}: {len(bad)} tests, {bad.sum()} outside anyway | "
+                  f"three runs {count(every, bad)} | outer two {count(outer, bad)}")
 
 
 if __name__ == "__main__":
@@ -114,3 +196,8 @@ if __name__ == "__main__":
         print(f"Z_{q}: {len(pts)} points, {len(bad)} outside tolerance, smallest loss among them "
               f"{min(bad)[0] if bad else float('nan'):.4f}; screen accepts {len(acc)}, "
               f"{sum(p[1] > EPS for p in acc)} of them outside, largest accepted error {max((p[1] for p in acc), default=0):.4f}")
+    for eps in (EPS, 0.01, 0.05):
+        equal_terms(62, eps)
+    for q in (53, 26):
+        equal_terms(q, EPS)
+    three_runs(EPS)

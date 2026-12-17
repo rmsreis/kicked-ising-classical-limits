@@ -41,6 +41,7 @@ NORM_FILE = max(RESULTS.glob("pauli_norm_T*_q62.json"),
                 key=lambda f: int(f.name.split("_T")[1].split("_")[0]),
                 default=RESULTS / "pauli_norm_T10_q62.json")
 TOL = 0.02
+ACTIVE = 1e-9  # truncation counts as active when the lost norm exceeds this
 
 
 def load_runs(files) -> dict:
@@ -105,7 +106,7 @@ if __name__ == "__main__":
         for (cap, k), r in nruns.items():
             e = abs(r["expval"][T] - exact[T][k])
             lo = 1.0 - r["norm_sq"][T]
-            if r["dropped_mass"][T] > 1e-6:
+            if lo > ACTIVE:
                 err.append(e), lost.append(lo), dm.append(r["dropped_mass"][T])
         err, lost, dm = map(np.array, (err, lost, dm))
         safe = err[lost < 1e-3].max() if (lost < 1e-3).any() else float("nan")
@@ -114,7 +115,7 @@ if __name__ == "__main__":
     print()
     print("Threshold rule 'accept if lost <= x' over all truncated points with T in", depths)
     allp = [(abs(r["expval"][T] - exact[T][k]), 1.0 - r["norm_sq"][T])
-            for (cap, k), r in nruns.items() for T in depths if r["dropped_mass"][T] > 1e-6]
+            for (cap, k), r in nruns.items() for T in depths if 1.0 - r["norm_sq"][T] > ACTIVE]
     e, lo = map(np.array, zip(*allp))
     for x in (1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1):
         acc = lo <= x

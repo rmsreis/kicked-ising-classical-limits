@@ -1,0 +1,14 @@
+{
+  "title": "Exact reference values and truncated classical simulations of the 127-qubit kicked-Ising circuit: code and data",
+  "upload_type": "software",
+  "description": "<p>Code and data for grading truncated classical simulations of the 127-qubit heavy-hex kicked-Ising circuit against exact values. Includes exact values of &lt;Z_62&gt; for 1 to 10 Trotter steps at 17 angles and of &lt;Z_53&gt; and &lt;Z_26&gt; for 5 to 9 steps, the outputs of capped and threshold sparse Pauli propagation, matrix-product-state and belief-propagation tensor-network runs, and a script that scores any set of estimates against the exact values.</p>",
+  "creators": [
+    {"name": "dos Reis, Roberto", "affiliation": "Northwestern University"}
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": ["quantum simulation", "kicked Ising model", "sparse Pauli propagation", "tensor networks", "belief propagation", "classical simulation", "benchmark"],
+  "related_identifiers": [
+    {"identifier": "10.5281/zenodo.10223349", "relation": "references", "resource_type": "dataset"}
+  ]
+}

@@ -167,7 +167,10 @@ grid, yet at $7\pi/32$ they give 0.230 and 0.234 where five published
 tensor-network and sparse Pauli results lie between 0.509 and 0.537. At that
 angle the $10^6$ cap had already lost 14.5% of the squared norm by T = 10.
 The tensor-network state at $\chi=64$, inside 2% through T = 10, is up to
-0.12 above every published value at T = 20.
+0.12 above every published value at T = 20. At $\chi=128$, run at the nine
+angles $4\pi/32$ to $12\pi/32$, it is inside the published range up to
+$7\pi/32$ and still up to 0.07 above it from $8\pi/32$ on. At $12\pi/32$ the
+runs at $\chi=32$ and 64 agree (0.081 and 0.083), and $\chi=128$ gives 0.042.
 
 The discarded Pauli coefficient mass is a rigorous upper bound on the
 error (each truncation removes an operator whose norm is at most its
@@ -389,6 +392,7 @@ for q in 53 26; do                                           # the same test on 
   python3 src/qubit_study.py score --qubit $q
 done
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/bp_tn.py --chis 32,64 --tmin 11 --tmax 20 --workers 4   # tensor network at T=20 (8.7 core-hours)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 src/bp_tn.py --chis 128 --angles 4,5,6,7,8,9,10,11,12 --tmin 11 --tmax 20 --workers 3   # chi=128 at T=20 (62 core-hours)
 python3 src/convergence_tests.py                            # how often a convergence test is right
 python3 src/twenty_steps.py                                 # T=20 against published values
 python3 src/exact_dataset.py build                          # collect the exact ladder into one CSV

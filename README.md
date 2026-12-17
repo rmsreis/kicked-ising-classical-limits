@@ -428,6 +428,28 @@ tractability cliff the module's docstring describes. Tests are capped at
 T=4 deliberately; don't raise it without checking lightcone size first via
 `exact_sim.lightcone_qubits`.
 
+## How to cite
+
+If you use this code or the exact reference values, please cite the archived
+release:
+
+```bibtex
+@software{dosreis2026kickedising,
+  author    = {dos Reis, Roberto},
+  title     = {Exact reference values and truncated classical simulations of the
+               127-qubit kicked-{Ising} circuit: code and data},
+  year      = {2026},
+  version   = {v1.0.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25340684}
+}
+```
+
+That DOI is for v1.0.0. [10.5281/zenodo.25340683](https://doi.org/10.5281/zenodo.25340683)
+always points to the latest version. The published values in
+`results/external/` come from Begušić, Gray and Chan, *Sci. Adv.* **10**,
+eadk4321 (2024); please cite that paper if you use them.
+
 ## License
 
 Released under the [MIT License](LICENSE). Copyright (c) 2026 Roberto Reis.

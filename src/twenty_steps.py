@@ -1,4 +1,4 @@
-"""Compare published and local values of <Z_62> at T = 20, where no exact value exists.
+"""Compare published and local values of <Z_62> at T = 20 without an exact interior grid.
 
 Prints (1) the spread of the published methods on the k*pi/32 grid, (2) the
 largest difference of each local run (Pauli caps, belief-propagation tensor

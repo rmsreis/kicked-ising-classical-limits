@@ -43,9 +43,9 @@ NO_TRUNCATION = TruncationBudget(max_terms=2**62, coeff_threshold=0.0)
 CHI_LIMIT = 16384  # far above the bond dimension an s<=4 state needs; checked per run
 
 
-def heisenberg_operator(edges, theta_h: float, h: int, qubit: int) -> PauliState:
-    """Z_qubit propagated backward through h Trotter steps, exactly."""
-    state = PauliState.single_z(qubit)
+def heisenberg_operator(edges, theta_h: float, h: int, qubit: int | tuple[int, ...]) -> PauliState:
+    """A Z product propagated backward through h Trotter steps, exactly."""
+    state = PauliState.z_product(qubit if isinstance(qubit, tuple) else (qubit,))
     for _ in range(h):
         state, d1 = apply_rx_layer(state, theta_h, NO_TRUNCATION)
         state, d2 = apply_rzz_layer(state, edges, NO_TRUNCATION)
@@ -291,7 +291,8 @@ def pauli_sum_expectation(tensors, site_ops: np.ndarray, coeffs: np.ndarray, mem
 
 
 def hybrid_expectation(
-    edges, theta_h: float, h: int, s: int, qubit: int = 62, chi_limit: int = CHI_LIMIT, threads: int = 1
+    edges, theta_h: float, h: int, s: int, qubit: int | tuple[int, ...] = 62,
+    chi_limit: int = CHI_LIMIT, threads: int = 1
 ) -> dict:
     t0 = time.time()
     op_state = heisenberg_operator(edges, theta_h, h, qubit)

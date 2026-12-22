@@ -66,6 +66,9 @@ if __name__ == "__main__":
     depths = [T for T in sorted(exact) if T >= 5]
 
     print("1. dropped_mass as a bound on the true error")
+    mass = np.array([[runs[b, k]["dropped_mass"][5] for k in range(1, 16)] for b in caps])
+    print(f"T=5 mass > 2 at {int((mass > 2).sum())}/{mass.size} interior points, "
+          f"on {int((mass.max(axis=1) > 2).sum())}/{len(caps)} caps")
     print("T   points  violations  truncated  bound<tol  err>tol  median bound/err  min bound/err")
     for T in depths:
         n = viol = trunc = cert = bad = 0

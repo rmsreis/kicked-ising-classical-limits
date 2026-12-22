@@ -88,13 +88,19 @@ class PauliState:
 
     @staticmethod
     def single_z(qubit: int, n_terms_hint: int = 1) -> "PauliState":
-        word, bit = _word_bit(qubit)
+        return PauliState.z_product((qubit,))
+
+    @staticmethod
+    def z_product(sites: tuple[int, ...]) -> "PauliState":
+        """One Pauli string with Z on each listed site."""
+        if not sites or len(set(sites)) != len(sites) or any(not 0 <= q < N_QUBITS for q in sites):
+            raise ValueError("Expected distinct sites in the 127-qubit device")
         zlo = np.zeros(1, dtype=np.uint64)
         zhi = np.zeros(1, dtype=np.uint64)
-        if word == "lo":
-            zlo[0] = np.uint64(1) << np.uint64(bit)
-        else:
-            zhi[0] = np.uint64(1) << np.uint64(bit)
+        for q in sites:
+            word, bit = _word_bit(q)
+            target = zlo if word == "lo" else zhi
+            target[0] |= np.uint64(1) << np.uint64(bit)
         return PauliState(
             xlo=np.zeros(1, dtype=np.uint64),
             xhi=np.zeros(1, dtype=np.uint64),
@@ -289,14 +295,15 @@ def run_pauli_propagation(
     edges: list[tuple[int, int]],
     theta_h: float,
     n_steps: int,
-    observable_qubit: int,
+    observable_qubit: int | tuple[int, ...],
     budget: TruncationBudget,
 ) -> dict:
-    """Backpropagate Z_{observable_qubit} through n_steps Trotter steps in
+    """Backpropagate a Z or product of Zs through n_steps Trotter steps in
     reverse (RX layer then RZZ layer, per step, since the forward circuit
     applies RZZ then RX), recording the projected expectation value and
     diagnostics after every step."""
-    state = PauliState.single_z(observable_qubit)
+    sites = observable_qubit if isinstance(observable_qubit, tuple) else (observable_qubit,)
+    state = PauliState.z_product(sites)
     expvals = np.zeros(n_steps + 1)
     n_terms = np.zeros(n_steps + 1, dtype=np.int64)
     dropped_mass = np.zeros(n_steps + 1)

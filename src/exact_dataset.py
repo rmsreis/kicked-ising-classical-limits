@@ -12,7 +12,7 @@ Score:   python src/exact_dataset.py score my_results.csv [--tol 0.02]
 
 Sources of the reference values
   T = 1-4  untruncated Heisenberg-picture Pauli expansion (at most 2774 strings)
-  T = 5-8  split-picture calculation of hybrid_exact.py (no truncation;
+  T = 5-8  split-picture calculation of hybrid_exact.py (MPS cutoff 1e-16;
            different splits agree to about 1e-10)
   T = 9-10 split picture with each term contracted exactly as a tensor
            network (tn_exact.py, h = 3); at T = 7 and T = 9 this agrees with
@@ -20,7 +20,7 @@ Sources of the reference values
            the grid (theta_h = 0 and pi/2) are exactly 1 and 0.
   The T = 9 values published by Begusic, Gray and Chan, Sci. Adv. 10,
   eadk4321 (2024), are kept in results/external/ as an independent check
-  (maximum difference 1.8e-5, the precision of the published numbers); they
+  (maximum difference 1.8e-5, cause undetermined); they
   are used for T = 9 only if results/tn_exact_T9_q62.json is missing.
 """
 

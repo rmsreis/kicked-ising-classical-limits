@@ -1,0 +1,1634 @@
+[
+ {
+  "job": [
+   "forward",
+   32,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.1462540392921866,
+  "bp_iterations": 17,
+  "max_bond": 32,
+  "max_discarded_weight": 0.0019561897671514224
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.146254039292182,
+  "bp_iterations": 17,
+  "max_bond": 32,
+  "max_discarded_weight": 0.0019561897671514185
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.14625403929218395,
+  "bp_iterations": 17,
+  "max_bond": 32,
+  "max_discarded_weight": 0.001956189767151403
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.14625403929218522,
+  "bp_iterations": 17,
+  "max_bond": 32,
+  "max_discarded_weight": 0.0019561897671514224
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.14517357522455815,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.14517357522455554,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.14517357522455684,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   7,
+   10
+  ],
+  "T": 7,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.14517357522455826,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0049800468856313895,
+  "bp_iterations": 16,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842325
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0049800468856318,
+  "bp_iterations": 16,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842267
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.004980046885631799,
+  "bp_iterations": 16,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842284
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0049800468856321485,
+  "bp_iterations": 16,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842325
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.0007018289642520155,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.0007018289642532258,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.0007018289642527946,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   7,
+   14
+  ],
+  "T": 7,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.0007018289642520153,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.010126331720492755,
+  "bp_iterations": 15,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387837002434409
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.010126331720492751,
+  "bp_iterations": 14,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344034
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.010126331720492904,
+  "bp_iterations": 14,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344073
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.010126331720492534,
+  "bp_iterations": 15,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387837002434409
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 2.5739832861937808e-05,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 2.573983286068527e-05,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 2.573983286183344e-05,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   7,
+   15
+  ],
+  "T": 7,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 2.5739832861833426e-05,
+  "bp_iterations": 8,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.12629758620559062,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.008410041287832355
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.12638177465524963,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.008374943990574327
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.12637858862877546,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.008349107759839906
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.12629758620559065,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.008410041287832355
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.12328578756404367,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0007714953105341903
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.12328585480351315,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0007701132608855233
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.12328578756404188,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0007714953105342011
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   8,
+   10
+  ],
+  "T": 8,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.12328578756406137,
+  "bp_iterations": 16,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0007714953105341903
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.01740840727623002,
+  "bp_iterations": 18,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940948560215788
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.014350390108252621,
+  "bp_iterations": 18,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842342
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.013726626820351464,
+  "bp_iterations": 18,
+  "max_bond": 32,
+  "max_discarded_weight": 0.21344107474733756
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.017408407276229724,
+  "bp_iterations": 18,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940948560215788
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.007509780494210922,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.18009495272291007
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.007513626805125218,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.18009497056631765
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.007509780494210543,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.18009495272291054
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   8,
+   14
+  ],
+  "T": 8,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.007509780494211022,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.18009495272291007
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.014208824307065184,
+  "bp_iterations": 16,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387836762038108
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0028406274148347977,
+  "bp_iterations": 18,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387837002434409
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.006804237766934894,
+  "bp_iterations": 18,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344034
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.01420882430706519,
+  "bp_iterations": 16,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387836762038108
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.0166820333735595,
+  "bp_iterations": 16,
+  "max_bond": 64,
+  "max_discarded_weight": 0.326169306958694
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.01668173990461685,
+  "bp_iterations": 14,
+  "max_bond": 64,
+  "max_discarded_weight": 0.3261692352381556
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.01668203337355999,
+  "bp_iterations": 16,
+  "max_bond": 64,
+  "max_discarded_weight": 0.32616930695869406
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   8,
+   15
+  ],
+  "T": 8,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.01668203337355961,
+  "bp_iterations": 15,
+  "max_bond": 64,
+  "max_discarded_weight": 0.326169306958694
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.13306166042845305,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.01605830688161805
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.13315991655052692,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.015922107136680165
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.13320013266672723,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.015827057016830636
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.13306166042853104,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.01605830688161805
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.1257946324225172,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.004525892372801574
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.12579371605103218,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.0045168057375729615
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.1257955981556183,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.004516682440563303
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   9,
+   10
+  ],
+  "T": 9,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.1257946324224897,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.004525892372801574
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.011612301792244971,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842342
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.009851326361096063,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842292
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0070665645892126925,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.20084655614301433
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.011612301792244208,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842342
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.005672103232327967,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.1826289481252465
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.004019149124387969,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.18639102552032402
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.009178245322697846,
+  "bp_iterations": 19,
+  "max_bond": 64,
+  "max_discarded_weight": 0.19802696454104649
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   9,
+   14
+  ],
+  "T": 9,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.005672103232328259,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.1826289481252465
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0008022927699097733,
+  "bp_iterations": 19,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344134
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": -0.00025198357059148064,
+  "bp_iterations": 19,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387837002434407
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 4.197834121355424e-05,
+  "bp_iterations": 19,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344057
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0008022927699091848,
+  "bp_iterations": 19,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344134
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.003855438431325395,
+  "bp_iterations": 16,
+  "max_bond": 64,
+  "max_discarded_weight": 0.32616913499885897
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.0029337067769146085,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.3261692352381548
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.004808877483906522,
+  "bp_iterations": 18,
+  "max_bond": 64,
+  "max_discarded_weight": 0.3261691349988595
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   9,
+   15
+  ],
+  "T": 9,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.0038554384313251827,
+  "bp_iterations": 16,
+  "max_bond": 64,
+  "max_discarded_weight": 0.32616913499885897
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.11538894539547101,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.021512730452418333
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.1156090629655103,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.02141339839246686
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.11549809657428112,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.021175627249973586
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.11538894539547474,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.021512730452418333
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.10520009075995114,
+  "bp_iterations": 21,
+  "max_bond": 64,
+  "max_discarded_weight": 0.010397788677603565
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.10518617276273826,
+  "bp_iterations": 21,
+  "max_bond": 64,
+  "max_discarded_weight": 0.010344766410996142
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.10517836317742053,
+  "bp_iterations": 21,
+  "max_bond": 64,
+  "max_discarded_weight": 0.01027900708600995
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   10,
+   10
+  ],
+  "T": 10,
+  "k": 10,
+  "theta_h": 0.9817477042468103,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.10520009075994768,
+  "bp_iterations": 21,
+  "max_bond": 64,
+  "max_discarded_weight": 0.010397788677603565
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.006091773470930484,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842306
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.004217830456703028,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842292
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.004164902417097588,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.2133475698471471
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.006091773470930675,
+  "bp_iterations": 22,
+  "max_bond": 32,
+  "max_discarded_weight": 0.19940984522842306
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.00035320566766648627,
+  "bp_iterations": 21,
+  "max_bond": 64,
+  "max_discarded_weight": 0.19155379653586985
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.0022773848070793716,
+  "bp_iterations": 21,
+  "max_bond": 64,
+  "max_discarded_weight": 0.19154409353105695
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.0026392392445352196,
+  "bp_iterations": 22,
+  "max_bond": 64,
+  "max_discarded_weight": 0.20026806353799922
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   10,
+   14
+  ],
+  "T": 10,
+  "k": 14,
+  "theta_h": 1.3744467859455345,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.00035320566766619874,
+  "bp_iterations": 21,
+  "max_bond": 64,
+  "max_discarded_weight": 0.19155379653586985
+ },
+ {
+  "job": [
+   "forward",
+   32,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": -0.002960592405321027,
+  "bp_iterations": 20,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387837002434412
+ },
+ {
+  "job": [
+   "reverse",
+   32,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0011220028385237463,
+  "bp_iterations": 21,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344157
+ },
+ {
+  "job": [
+   "alternating",
+   32,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": 0.0023404966358133426,
+  "bp_iterations": 21,
+  "max_bond": 32,
+  "max_discarded_weight": 0.33878370024344023
+ },
+ {
+  "job": [
+   "reverse_messages",
+   32,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 32,
+  "qubit": 62,
+  "expval": -0.0029605924053213227,
+  "bp_iterations": 21,
+  "max_bond": 32,
+  "max_discarded_weight": 0.3387837002434412
+ },
+ {
+  "job": [
+   "forward",
+   64,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.0004004220512223336,
+  "bp_iterations": 20,
+  "max_bond": 64,
+  "max_discarded_weight": 0.3261692352381562
+ },
+ {
+  "job": [
+   "reverse",
+   64,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.0014009486030739408,
+  "bp_iterations": 20,
+  "max_bond": 64,
+  "max_discarded_weight": 0.32616930695869445
+ },
+ {
+  "job": [
+   "alternating",
+   64,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": -0.003542936679873327,
+  "bp_iterations": 20,
+  "max_bond": 64,
+  "max_discarded_weight": 0.32616923523815544
+ },
+ {
+  "job": [
+   "reverse_messages",
+   64,
+   10,
+   15
+  ],
+  "T": 10,
+  "k": 15,
+  "theta_h": 1.4726215563702154,
+  "chi": 64,
+  "qubit": 62,
+  "expval": 0.00040042205122284904,
+  "bp_iterations": 20,
+  "max_bond": 64,
+  "max_discarded_weight": 0.3261692352381562
+ }
+]

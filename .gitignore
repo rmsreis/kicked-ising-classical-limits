@@ -8,3 +8,19 @@ results/external/Z62TrotterSteps20BPTNS.npz
 
 # Kept local-only, not pushed to the public repo (per explicit instruction).
 report/
+
+# Local environments, tool caches and scratch work
+.venv/
+.venv-tn/
+.ruff_cache/
+.claude/
+results/tn_work/
+*.log
+
+# Not needed to reproduce the results
+notebooks/
+results/bq/log_*.txt
+# Exploratory plots from src/make_plots.py; only the two paper figures are kept
+results/figures/*
+!results/figures/schematic.*
+!results/figures/coverage.*

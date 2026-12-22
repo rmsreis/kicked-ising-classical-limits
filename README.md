@@ -160,12 +160,13 @@ The longer runs resume where they stopped; add `--fresh` to
 | `src/extension_runs.py` | Two-site test and gate-order study |
 | `src/error_bound.py`, `src/norm_sweep.py`, `src/mechanism.py` | Discarded-mass bound and lost operator norm |
 | `src/schematic.py`, `src/figstyle.py` | The two paper figures and their shared style |
-| `results/` | All simulation output (JSON, CSV) and `results/figures/` |
+| `results/` | All simulation output (JSON, CSV) and the two paper figures in `results/figures/` |
 | `tests/` | Correctness tests against exact results on small systems and the real topology |
 
 The remaining scripts in `src/` produced the original workstation
 comparison (MPS at $\chi \le 64$ against the $10^5$ cap), the BlueQubit
-checks and older exploratory plots (`src/make_plots.py`).
+checks and older exploratory plots (`src/make_plots.py`, which writes them
+to `results/figures/`; they are not kept in the repository).
 
 ## Known issues
 
@@ -185,15 +186,17 @@ If you use this code or the exact values, please cite the archived release:
   title     = {Exact reference values and truncated classical simulations of the
                127-qubit kicked-{Ising} circuit: code and data},
   year      = {2026},
-  version   = {v1.0.0},
+  version   = {v1.1.0},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25340684}
+  doi       = {10.5281/zenodo.25512282}
 }
 ```
 
-That DOI is for v1.0.0; the stopping-rule, two-site and gate-order analyses
-were added after it. [10.5281/zenodo.25340683](https://doi.org/10.5281/zenodo.25340683)
-always points to the latest version. If you use the published values in
+v1.1.0 is the version the paper uses, including the stopping-rule, two-site
+and gate-order analyses. The original single-site benchmark is v1.0.0
+([10.5281/zenodo.25340684](https://doi.org/10.5281/zenodo.25340684)), and
+[10.5281/zenodo.25340683](https://doi.org/10.5281/zenodo.25340683) always
+points to the latest version. If you use the published values in
 `results/external/`, please also cite Begušić, Gray and Chan, *Sci. Adv.*
 **10**, eadk4321 (2024).
 

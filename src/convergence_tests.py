@@ -3,7 +3,7 @@
 For every pair of neighbouring resource settings of one method (a lower and a
 higher Pauli cap, threshold or bond dimension) and every depth with exact
 values, a convergence test accepts the higher setting when the two runs differ
-by at most EPS at all 17 angles. This script counts how often that verdict
+by at most EPS at all 15 interior angles. This script counts how often that verdict
 agrees with the exact error of the higher setting.
 
 It also applies the lost-norm screen, 1 - norm_sq <= 0.01, chosen on qubit 62,
@@ -65,7 +65,7 @@ def runs(q: int) -> dict:
 
 def exact(q: int) -> dict:
     if q == 62:
-        return {(r["T"], r["k"]): r["expval"] for r in exact_dataset.build()}
+        return {(t, k): v for t, values in exact_dataset.load().items() for k, v in enumerate(values)}
     pauli = {(r["k"], r["budget_terms"], T): v for r in read(f"pauli_prop_caps_q{q}.json") for T, v in enumerate(r["expval"])}
     return {(T, k): v for T, d in load_exact(q, pauli).items() for k, v in d.items()}
 

@@ -13,23 +13,23 @@ passes again at T = 8, which does not extend the contiguous validated depth). MP
 $\chi=64$ is within 0.0060 at T = 5 on its completed angles and off by
 0.093 at T = 6.
 
-Exact values are available at every depth through T = 10, all computed
+Numerically exact values are available at every depth through T = 10, all computed
 here. The last h steps are propagated in the Heisenberg picture as an
 untruncated Pauli expansion and the first s steps in the Schrödinger
-picture without truncation, and the two are contracted. Through T = 8 the
-Schrödinger part is an MPS on the relevant light cone
+picture, and the two are contracted. Through T = 8 the
+Schrödinger part is an MPS with a singular-value cutoff of $10^{-16}$ on the relevant light cone
 (`src/hybrid_exact.py`); different splits (h, s) of the same depth agree to
-about $10^{-10}$. The T = 7 grid takes about 5 minutes on one core and the
+about $10^{-10}$ at the points checked. At T = 7 the (3, 4) contraction
+checks the (4, 3) grid at $7\pi/32$ and $\pi/4$. The T = 7 grid takes about 5 minutes on one core and the
 T = 8 grid took 72 core-hours. At T = 9 and 10 the state is too entangled
 for that, so each of the 48 terms of the h = 3 expansion is contracted
 exactly as a tensor network with cotengra (`src/tn_exact.py`): 3.5
 core-hours for the T = 9 grid, and 19 core-hours plus a 6 core-hour search
 for contraction orders at T = 10. This route agrees with the MPS route to
-$10^{-10}$ wherever both were run (T = 7, 9 and 10), and at T = 9 it agrees
+$2\times10^{-10}$ wherever both were run (T = 7, 9 and 10), and at T = 9 it agrees
 with the values published by Begušić, Gray and Chan (Sci. Adv. 10,
 eadk4321, 2024; data at [Zenodo](https://doi.org/10.5281/zenodo.10223349))
-to $1.8\times10^{-5}$ at all 17 angles, which is the precision of the
-published single-precision numbers. At T = 10 the two central angles,
+to $1.8\times10^{-5}$ across the 17 angles. The source of that difference is unresolved. At T = 10 the two central angles,
 $7\pi/32$ and $\pi/4$, were also contracted with the h = 2 split (10 terms,
 24 core-hours per angle), which agrees with h = 3 to $2\times10^{-15}$.
 T = 11 would need about $10^{17.5}$
@@ -37,6 +37,11 @@ operations per angle, some $4\times10^5$ times the T = 10 cost, and was not
 attempted. The whole ladder is in `results/exact_reference_q62.csv`, and
 `python src/exact_dataset.py score my_results.csv` scores any method
 against it.
+
+The capped sweeps discard coefficients of magnitude at most $10^{-10}$
+before enforcing the term cap. An unbounded cap alone leaves that cutoff
+in place. At T = 5 the total discarded mass exceeds two at 147 of 240
+interior cap–angle points, including at least one for every cap.
 
 Separately, the depth to which a capped Pauli run agrees with a $10^6$-term
 run of the same method rises from 4 to 8 across 14 non-censored caps
@@ -79,9 +84,10 @@ taken on a shared machine and are good to about a factor of two.
 
 A tensor-network state does better than either Pauli truncation here.
 `src/bp_tn.py` keeps one tensor per qubit, truncates each bond to $\chi$
-values by simple update, and measures with a belief-propagation environment
-(the approach of Tindall et al., written for this repository). Maximum
-error over the 17 angles:
+values by simple update, and measures with a belief-propagation environment.
+[Tindall et al.](https://arxiv.org/pdf/2306.14887#page=11)
+also regauge the state with BP after every step. Here the BP messages
+are used only at readout. The table reports maximum errors over the angle grid.
 
 | $\chi$ | T=5 | T=6 | T=7 | T=8 | T=9 | T=10 | Core-hours |
 |---|---|---|---|---|---|---|---|
@@ -101,7 +107,7 @@ Run with no truncation on the backward light cone of the qubit
 exact values at T = 9 and within $2\times10^{-4}$ at T = 10 (seven central
 angles), so its error there is almost all truncation.
 
-### Two other observables
+### Two other single-site observables
 
 The same test through T = 9 on $\langle Z_{53}\rangle$ (a two-neighbour
 qubit) and $\langle Z_{26}\rangle$ (a three-neighbour qubit in the second
@@ -129,7 +135,29 @@ on qubit 26 at T = 8 and 9. The network is inside 2% on all three at
 $\chi=32$, 64 and 128. Its truncation error is irregular near
 $15\pi/32$: at $\chi=64$ the T = 8 error is three to five times the T = 9
 error, and on qubit 62 at T = 10 the light-cone run at $\chi=128$ (0.014)
-is worse than at $\chi=64$ (0.0071). The cause is not known.
+is worse than at $\chi=64$ (0.0071). Changing the gate order alone does not remove this irregularity at
+$\chi=64$, $T=8$. At the same depth and $15\pi/32$, reversing the RZZ
+gate order at $\chi=32$ reduces the error from 0.0142 to 0.0028. In a
+targeted study of 24 settings, the range across forward, reversed and
+alternating gate schedules exceeded 0.001 in ten cases. Reversing only
+the BP message order shifted no estimate by more than $10^{-12}$.
+
+### A two-site test
+
+For the nearest-neighbour product $\langle Z_{62} Z_{63}\rangle$ we
+contracted the double layer directly at all 17 angles for $T=5$ to $8$.
+A separate three-step Pauli expansion with an MPS for the remaining steps
+agrees within $10^{-10}$ at all 34 points at $T=5,6$. The following
+values are maximum absolute errors over the 17 angles.
+
+| Method | T=5 | T=6 | T=7 | T=8 |
+|---|---:|---:|---:|---:|
+| Cap 2,000 | **0.0226** | **0.0270** | **0.0744** | **0.0257** |
+| Cap 10,000 | 0.0109 | 0.0076 | **0.0452** | **0.0268** |
+| Cap 50,000 | 0.0080 | 0.0137 | **0.0319** | **0.0365** |
+| Cap 100,000 | 0.0050 | 0.0163 | **0.0240** | **0.0339** |
+| Light-cone BP, χ=32 | <1e-10 | <1e-10 | 0.0023 | 0.0041 |
+| Light-cone BP, χ=64 | <1e-10 | <1e-10 | 0.00002 | 0.00058 |
 
 ### Does a convergence test catch the failures?
 
@@ -147,7 +175,10 @@ agreement within 0.02 at every interior angle):
 | 50-500 | 126 | 40 | 19 | 0 |
 
 Below a factor of two, the runs that agree are wrong as often as all the runs
-(65%), so agreement says nothing there.
+(65%), so agreement adds little in this sample.
+All 19 agreements at ratios of 50 or more occur at T=6, where every larger
+run in that group passes. At T=9, pooling all ratios, 28 of the 29 accepted
+pairs are wrong. These counts reuse runs across pairs.
 
 A run's own lost operator norm gives a stricter rule. "Accept a result if at
 most 1% of the squared norm is lost" was chosen on qubit 62; on qubits 53 and
@@ -159,15 +190,61 @@ number of single-angle results (caps a factor of 5 to 10 apart), the lost norm
 admits fewer failures at 505 acceptances (0 against 2) and more at 1305 (160
 against 84). At a tolerance of 1% the same limit admits 18 failures in 409.
 
+### Stopping at the first agreement
+
+We replayed the stored sweeps at each of the six depths from T=5 to 10
+on qubit 62. We stop when the last two or three runs span at most 0.02 at
+every interior angle and grade the last run against the exact reference.
+Each cell counts correct stops / incorrect stops / no stops.
+
+| Increasing resource sequence | Two runs | Three runs |
+|---|---|---|
+| All 16 caps | 1 / 5 / 0 | 1 / 5 / 0 |
+| All caps starting at 10,000 | 0 / 6 / 0 | 1 / 5 / 0 |
+| All caps starting at 100,000 | 3 / 3 / 0 | 3 / 2 / 1 |
+| 100k, 200k, 500k, 1M | 3 / 3 / 0 | 4 / 0 / 2 |
+| 10k, 50k, 200k, 1M | 3 / 2 / 1 | 2 / 0 / 4 |
+| 10k, 100k, 1M | 2 / 0 / 4 | 0 / 0 / 6 |
+| Decreasing coefficient thresholds | 4 / 1 / 1 | 3 / 0 / 3 |
+| Full BP, doubling χ from 16 to 64 and to 128 where available | 6 / 0 / 0 | 3 / 0 / 3 |
+
+The higher starting caps are exploratory. Keeping all subsequent caps
+and varying the start across the 14 possible three-run sequences gives
+zero to six wrong stops. The tenfold schedule has just one three-run window.
+Replaying the four coefficient thresholds independently at the 90 interior
+angle–depth points gives 86 / 3 / 1 for two runs and 81 / 0 / 9 for three.
+The replay ends at the last threshold and imposes no time limit.
+
+Using light-cone BP at χ=64 as the comparison for each Pauli grid, agreement
+within 0.02 accepted all 47 accurate grids and rejected all 69 inaccurate
+ones on the three single sites. Separately it accepted six and rejected ten
+correctly on the pair. BP itself passed throughout. The comparisons reuse
+16 distinct single-site BP grids. The agreement rule can fail for individual angles or other
+tolerances. The figure uses matched populations on qubit 62, excluding the
+smallest cap because it has no predecessor. Points mark the stated gap and
+lost-norm limits. The dotted lines show the unscreened failure fractions.
+
+![Fraction wrong among accepted results versus coverage](results/figures/coverage.png)
+
+As an exploratory check, we repeated the comparison on the full lattice
+at all 96 cap–depth grids of qubit 62. Each row reuses six BP grids.
+Both methods can fail the grid at different angles.
+
+| χ | Both outside tolerance | Accepted | Wrong among accepted | Accurate grids rejected |
+|---|---:|---:|---:|---:|
+| 16 | 52 | 13 | 0 | 21 |
+| 32 | 28 | 23 | 0 | 11 |
+| 64 | 0 | 34 | 0 | 0 |
+
 ### Twenty steps
 
-No exact value exists at T = 20, so this compares approximations only. The
+We found no public exact grid at T = 20 and compare five published estimates. The
 caps $5\times10^5$ and $10^6$ agree with each other to 0.009 on the whole
 grid, yet at $7\pi/32$ they give 0.230 and 0.234 where five published
 tensor-network and sparse Pauli results lie between 0.509 and 0.537. At that
 angle the $10^6$ cap had already lost 14.5% of the squared norm by T = 10.
 The tensor-network state at $\chi=64$, inside 2% through T = 10, is up to
-0.12 above every published value at T = 20. At $\chi=128$, run at the nine
+0.12 above the five comparison curves at T = 20. At $\chi=128$, run at the nine
 angles $4\pi/32$ to $12\pi/32$, it is inside the published range up to
 $7\pi/32$ and still up to 0.07 above it from $8\pi/32$ on. At $12\pi/32$ the
 runs at $\chi=32$ and 64 agree (0.081 and 0.083), and $\chi=128$ gives 0.042.
@@ -273,8 +350,7 @@ pip install -r requirements.txt
   It also scores `results/spd_external_q62.json` at T=5-10 when present.
 - `src/bp_tn.py` — a tensor-network state with one tensor per qubit, bonds
   truncated to `chi` by simple update, and expectation values from a
-  belief-propagation environment (the approach of Tindall et al., written
-  here in numpy). Writes `results/bp_tn_q62.json`; `src/external_methods.py`
+  belief-propagation environment at readout only. Writes `results/bp_tn_q62.json`; `src/external_methods.py`
   scores it when present. With `--lightcone --qubit q` it evolves only the
   backward light cone of qubit `q` (`--chis 0` for no truncation) and writes
   `results/bp_tn_cone_q{q}.json`.
@@ -359,16 +435,42 @@ pip install -r requirements.txt
 - `tests/` — correctness tests: Pauli propagation and MPS vs. exact
   statevector on small systems and on the real 127-qubit topology, the
   independently-rederived RZZ Clifford table vs. Qiskit's gate matrix, and
-  stabilizer-vs-exact at the Clifford points. Run with `pytest tests/`
-  (40 tests).
+  stabilizer-vs-exact at the Clifford points. Run with `pytest tests/`.
 - `results/` — sweep output (JSON) and figures (`results/figures/`).
 - `report/` — manuscript draft and report source. Kept local-only
   (gitignored, not pushed to this public repo).
 
 ## Reproducing
 
+For the new analyses from saved data, run `python3 src/stopping.py`.
+It generates `results/stopping.json` (including the first decisions,
+all feasible dense starts in `starting_caps`, individual threshold decisions
+in `threshold_by_angle`, the full-lattice control in `full_lattice_cross`,
+per-depth counts by cap ratio, individual cross-method comparisons and
+gate-order spreads) and `results/figures/coverage.{pdf,png}`.
+
+To recompute the additional simulations, run the following commands.
+They resume by default. Add `--fresh` to recompute a finished experiment.
+The exact calculation uses the optional cotengra environment described
+above. Contraction searches may give different orders and roundoff errors.
+
 ```
-python3 -m pytest tests/                          # correctness checks (40 tests)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python3 src/extension_runs.py exact
+python3 src/extension_runs.py pair --workers 4
+python3 src/extension_runs.py order --workers 3
+python3 src/stopping.py
+```
+
+The three `results/extension_*.json` files use job keys
+`[method or order, cap or chi, T, k]`. Exact rows contain the full grid
+in increasing k. Cap rows contain all depths from 0 through T. BP rows
+are single estimates. The extensions postdate v1.0.0.
+
+### Original sweeps
+
+```
+python3 -m pytest tests/                          # correctness checks
 python3 src/sweep.py --method both                 # coarse theta x T x budget sweep (T up to 24)
 python3 src/fine_sweep.py                            # dense T=1..10 MPS sweep
 python3 src/fine_sweep_retry.py                        # backfill any crashed points (rerun until 0 missing)

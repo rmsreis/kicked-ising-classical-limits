@@ -12,9 +12,8 @@ If results/spd_external_q62.json exists (written by src/spd_external.py,
 which runs Begusic's public SPD code at chosen coefficient thresholds), it
 is also scored at T = 5 to 10 next to three of the caps.
 
-If results/bp_tn_q62.json exists (written by src/bp_tn.py, a belief-
-propagation tensor-network state in the manner of Tindall et al., written
-for this repository), it is scored at the same depths.
+If results/bp_tn_q62.json exists, the simple-update simulation with BP
+readout from src/bp_tn.py is scored at the same depths.
 
 Usage: python src/external_methods.py
 """

@@ -9,10 +9,10 @@ of the network. Expectation values are evaluated with belief propagation on
 the norm network: one positive matrix per directed edge is iterated to a
 fixed point and used as the environment of the measured site.
 
-This is the approach of Tindall et al. (PRX Quantum 5, 010308), written
-independently in numpy. It has two sources of error: the bond truncation,
-controlled by chi, and the tree approximation of the environment, which
-ignores the loops of the lattice and does not go away with chi.
+This implementation uses simple update with BP readout. Tindall et al.
+(PRX Quantum 5, 010308) also regauge the state with BP after every Trotter
+step. Here the BP messages never feed back into the evolution. Both bond
+truncation and the tree approximation used at readout can introduce error.
 
 With --lightcone only the gates in the backward light cone of the measured
 qubit are applied, which changes nothing in the exact value and keeps the
@@ -139,8 +139,8 @@ class State:
             self.rzz(a, b, THETA_J, chi)
         self.rx(theta_h)
 
-    def expect_z(self, q0, tol=1e-10, max_iter=500):
-        """<Z_q0> with a belief-propagation environment; returns (value, iterations)."""
+    def expect_z(self, q0, tol=1e-10, max_iter=500, *, reverse_messages=False):
+        """Single Z or nearest-neighbour ZZ with the BP environment."""
         site = {q: self.scale(q, power=0.5) for q in range(N)}
         msg = {}
         for a, b in self.edges:
@@ -158,9 +158,12 @@ class State:
                 t = np.moveaxis(np.tensordot(t, msg[(nb, q)], axes=(ax, 0)), -1, ax)
             return t
 
+        order = list(msg)
+        if reverse_messages:
+            order.reverse()
         for it in range(1, max_iter + 1):
             diff = 0.0
-            for (a, b) in list(msg):
+            for (a, b) in order:
                 ax = self.axis(a, b)
                 ket = np.moveaxis(absorb(a, b), ax, -1)
                 bra = np.moveaxis(site[a].conj(), ax, -1)
@@ -172,34 +175,58 @@ class State:
                 msg[(a, b)] = new
             if diff < tol:
                 break
+        else:
+            raise RuntimeError(f"BP did not converge in {max_iter} iterations")
+        if isinstance(q0, tuple):
+            a, b = q0
+            if b not in self.nbrs[a]:
+                raise ValueError("Pair measurement requires neighbouring sites")
+
+            def blocks(q, other):
+                # Leave both indices of the shared bond open. Each end
+                # already carries sqrt(lambda) on the ket and the bra.
+                ax = self.axis(q, other)
+                ket = np.moveaxis(absorb(q, other), ax, -1)
+                bra = np.moveaxis(site[q].conj(), ax, -1)
+                d = ket.shape[-1]
+                return [x.reshape(-1, d).T @ y.reshape(-1, d) for x, y in zip(ket, bra)]
+
+            a0, a1 = blocks(a, b)
+            b0, b1 = blocks(b, a)
+            norm = np.sum((a0 + a1) * (b0 + b1))
+            return float((np.sum((a0 - a1) * (b0 - b1)) / norm).real), it
         ket = absorb(q0, None)
         bra = site[q0].conj()
         rho = ket.reshape(2, -1) @ bra.reshape(2, -1).T
         return float((np.trace(Z @ rho) / np.trace(rho)).real), it
 
 
-def run_cone(args):
+def run_cone(args, *, gate_order="forward", reverse_messages=False, edges=None):
     """One depth, gates restricted to the backward light cone of `qubit`;
     chi = 0 leaves every bond untruncated."""
     k, chi, T, qubit = args
     theta = k * math.pi / 32
-    state = State(heavy_hex_edges(N))
+    state = State(heavy_hex_edges(N) if edges is None else edges)
+    if gate_order not in ("forward", "reverse", "alternating"):
+        raise ValueError(gate_order)
     state.plain = chi == 0
     active = [set() for _ in range(T + 1)]
-    active[T] = {qubit}
+    active[T] = set(qubit) if isinstance(qubit, tuple) else {qubit}
     for t in range(T, 0, -1):
         active[t - 1] = set(active[t]).union(*[state.nbrs[q] for q in active[t]])
     t0 = time.process_time()
     for t in range(1, T + 1):
         if t > 1:  # the first RZZ layer acts on |0...0> and is a global phase
-            for a, b in state.edges:
+            # Keep tensor axes and the BP update schedule fixed.
+            reverse = gate_order == "reverse" or (gate_order == "alternating" and t % 2 == 1)
+            for a, b in (reversed(state.edges) if reverse else state.edges):
                 if a in active[t] or b in active[t]:
                     if state.plain:
                         state.rzz_plain(a, b, THETA_J)
                     else:
                         state.rzz(a, b, THETA_J, chi)
         state.rx(theta, sorted(active[t]))
-    val, iters = state.expect_z(qubit)
+    val, iters = state.expect_z(qubit, reverse_messages=reverse_messages)
     return [{"T": T, "k": k, "theta_h": theta, "chi": chi, "qubit": qubit, "expval": val, "bp_iterations": iters,
              "max_bond": max(len(v) for v in state.lam.values()),
              "max_discarded_weight": state.discarded, "cpu_s": time.process_time() - t0}]

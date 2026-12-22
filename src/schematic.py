@@ -18,16 +18,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 
+import figstyle
+from figstyle import BAND, CAP, INK, MARKER, MUTED, NETWORK, THRESHOLD
+
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 EPS, T, K = 0.02, 10, 7
-BLUE, ORANGE, INK, MUTED, BAND = "#257de0", "#f47230", "#191919", "#666666", "#e6e6e6"
+STATE_FILL, STATE_EDGE, OPERATOR_FILL = "#e4e9ef", "#5d6b7a", "#f8ddd0"
 
-plt.rcParams.update({
-    "font.family": "serif", "font.serif": ["Times New Roman", "Times"], "mathtext.fontset": "stix",
-    "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
-    "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "pdf.fonttype": 42,
-})
+figstyle.use_style()
 
 
 def load():
@@ -49,8 +48,8 @@ def panel_split(ax):
     ax.set_xlim(-1.02, 1.3); ax.set_ylim(-0.2, 1.2); ax.axis("off")
     cut = 0.60
     w = 0.95 * (1 - cut)
-    ax.add_patch(Polygon([(-0.95, 0), (0.95, 0), (w, cut), (-w, cut)], fc="#cce3fd", ec=BLUE, lw=0.8))
-    ax.add_patch(Polygon([(-w, cut), (w, cut), (0.0, 1.0)], fc="#fde0d0", ec=ORANGE, lw=0.8))
+    ax.add_patch(Polygon([(-0.95, 0), (0.95, 0), (w, cut), (-w, cut)], fc=STATE_FILL, ec=STATE_EDGE, lw=0.8))
+    ax.add_patch(Polygon([(-w, cut), (w, cut), (0.0, 1.0)], fc=OPERATOR_FILL, ec=CAP, lw=0.8))
     ax.plot([-0.75, 0.75], [cut, cut], color=INK, lw=0.8, ls=(0, (3, 2)))
     ax.plot(0, 1.0, "o", color=INK, ms=4)
     ax.text(0, 1.06, r"$Z_{62}$", ha="center", va="bottom")
@@ -59,27 +58,27 @@ def panel_split(ax):
     ax.text(0, -0.05, r"$|0\cdots0\rangle$", ha="center", va="top")
     for y0, y1, lab in ((0.02, cut - 0.02, "$s$ steps"), (cut + 0.02, 0.98, "$h$ steps")):
         ax.annotate("", (1.06, y0), (1.06, y1), arrowprops=dict(arrowstyle="<->", lw=0.6, color=MUTED, shrinkA=0, shrinkB=0))
-        ax.text(1.11, (y0 + y1) / 2, lab, rotation=90, ha="left", va="center", color=MUTED)
+        ax.text(1.20, (y0 + y1) / 2, lab, rotation=90, rotation_mode="anchor", ha="center", va="top", color=MUTED)
 
 
 def panel_test(ax):
     ax.set_xlim(0, 1); ax.set_ylim(-0.22, 1.02); ax.axis("off")
-    xe, e = 0.30, 0.17
-    x1, x2 = 0.70, 0.82
+    xe, e = 0.27, 0.17
+    x1, x2 = 0.63, 0.75
     ax.add_patch(Polygon([(xe - e, 0.22), (xe + e, 0.22), (xe + e, 0.74), (xe - e, 0.74)], fc=BAND, ec="none"))
     ax.plot([xe, xe], [0.22, 0.74], color=INK, lw=1)
     ax.plot([0.02, 0.98], [0.48, 0.48], color=MUTED, lw=0.6)
-    ax.plot([x1, x2], [0.48, 0.48], "o", color=BLUE, ms=5, mec="white", mew=0.8, zorder=3)
+    ax.plot([x1, x2], [0.48, 0.48], "o", color=INK, ms=5, mec="white", mew=0.8, zorder=3)
     ax.text(xe, 0.77, "exact", ha="center", va="bottom")
     ax.text(xe, 0.19, r"$\pm\varepsilon$", ha="center", va="top", color=MUTED)
-    ax.text(x1 - 0.005, 0.40, "run 1", ha="right", va="top", fontsize=7)
-    ax.text(x2 + 0.005, 0.40, "run 2", ha="left", va="top", fontsize=7)
+    ax.text(x1 - 0.005, 0.40, "run 1", ha="right", va="top")
+    ax.text(x2 + 0.005, 0.40, "run 2", ha="left", va="top")
     arrow = dict(arrowstyle="<->", lw=0.6, color=INK, shrinkA=0, shrinkB=0)
     ax.annotate("", (x1, 0.60), (x2, 0.60), arrowprops=arrow)
-    ax.text(0.76, 0.66, "convergence test:\naccept", ha="center", va="bottom", fontsize=7.5)
+    ax.text((x1 + x2) / 2, 0.66, "convergence test:\naccept", ha="center", va="bottom")
     ax.annotate("", (xe, 0.05), (x2, 0.05), arrowprops=arrow)
     ax.plot([x2, x2], [0.05, 0.28], color=MUTED, lw=0.5, ls=":")
-    ax.text((xe + x2) / 2, 0.01, "graded against exact:\nwrong", ha="center", va="top", fontsize=7.5)
+    ax.text((xe + x2) / 2, 0.01, "graded against exact:\nwrong", ha="center", va="top")
 
 
 def main():
@@ -89,31 +88,33 @@ def main():
     panel_split(ax_a); panel_test(ax_b)
     caps, spd, net = load()
     axes = [fig.add_axes([x, 0.2, w, 0.66]) for x, w in ((0.575, 0.165), (0.755, 0.11), (0.88, 0.11))]
-    specs = [(caps, "term cap $B$", "sparse Pauli, cap"), (spd, r"threshold $\delta$", "threshold"), (net, r"bond dim. $\chi$", "network")]
-    for ax, (pts, xlabel, title) in zip(axes, specs):
+    specs = [(caps, "Term cap $B$", "Sparse Pauli, cap", CAP), (spd, r"Threshold $\delta$", "Threshold", THRESHOLD),
+             (net, r"Bond dim. $\chi$", "Network", NETWORK)]
+    for ax, (pts, xlabel, title, color) in zip(axes, specs):
         x, y = zip(*pts)
         ax.axhspan(-EPS, EPS, color=BAND, lw=0)
         ax.axhline(0, color=INK, lw=0.8)
-        ax.plot(x, y, "o-", color=BLUE, lw=1.2, ms=4, mec="white", mew=0.5, clip_on=False, zorder=3)
+        ax.plot(x, y, "-", marker=MARKER[color], color=color, lw=1.2, ms=4, mec="white", mew=0.5, clip_on=False, zorder=3)
         ax.set_xscale("log", base=2 if pts is net else 10)
         if pts is spd:
             ax.invert_xaxis()
         ax.margins(x=0.12)
         ax.set_ylim(-0.05, 0.16); ax.set_yticks([-0.05, 0, 0.05, 0.10, 0.15])
-        ax.set_xlabel(xlabel, labelpad=2); ax.set_title(title, fontsize=8, pad=4)
-        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_xlabel(xlabel); ax.xaxis.set_label_coords(0.5, -0.2); ax.set_title(title, pad=4)
         ax.minorticks_off()
         if ax is not axes[0]:
             ax.tick_params(labelleft=False)
     axes[0].set_xticks([1e4, 1e5, 1e6])
     axes[1].set_xticks([1e-3, 1e-4])
     axes[2].set_xticks([16, 32, 64, 128]); axes[2].set_xticklabels(["16", "32", "64", "128"])
-    axes[0].set_ylabel("estimate $-$ exact", labelpad=2)
+    axes[0].set_ylabel("Estimate $-$ exact", labelpad=2)
     for x, lab in ((0.005, "(a)"), (0.245, "(b)"), (0.51, "(c)")):
-        fig.text(x, 0.95, lab, fontweight="bold", fontsize=9, va="center")
+        figstyle.panel_label(fig, x, 0.95, lab)
     out = RES / "figures"; out.mkdir(exist_ok=True)
-    for ext in ("pdf", "png"):
-        fig.savefig(out / f"schematic.{ext}", dpi=300)
+    # Panels (a) and (b) are drawings on hidden axes; only the three plots of (c) are compared.
+    figstyle.save(fig, out / "schematic", axes=axes, panel_ids=["c1", "c2", "c3"], row_groups=[["c1", "c2", "c3"]],
+                  exemptions=[{"panels": ["c1", "c2", "c3"], "checks": ["panel-width"],
+                               "reason": "the cap panel shows 16 runs and the other two show four each"}])
     if (ROOT / "report" / "figures").is_dir():
         shutil.copy(out / "schematic.pdf", ROOT / "report" / "figures" / "Figure_schematic.pdf")
     for name, pts in (("caps", caps), ("thresholds", spd), ("network", net)):

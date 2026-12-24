@@ -9,6 +9,7 @@
   "access_right": "open",
   "keywords": ["quantum simulation", "kicked Ising model", "sparse Pauli propagation", "tensor networks", "belief propagation", "classical simulation", "benchmark"],
   "related_identifiers": [
+    {"identifier": "arXiv:2612.39638", "relation": "isSupplementTo", "resource_type": "publication-preprint"},
     {"identifier": "10.5281/zenodo.10223349", "relation": "references", "resource_type": "dataset"}
   ]
 }

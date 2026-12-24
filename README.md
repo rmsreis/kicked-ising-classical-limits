@@ -7,6 +7,10 @@ $\theta_h = k\pi/32$. It uses them to grade truncated classical simulations,
 and the convergence tests people use to trust those simulations, at a
 tolerance of 0.02.
 
+Paper: R. dos Reis, *When convergence tests mislead: Truncated simulations
+of the 127-qubit kicked-Ising circuit graded against exact values through
+ten steps*, [arXiv:2612.39638](https://arxiv.org/abs/2612.39638) (2026).
+
 ![Overview: the exact split, a convergence test, and three methods at T = 10](results/figures/schematic.png)
 
 ## Main results
@@ -178,9 +182,21 @@ to `results/figures/`; they are not kept in the repository).
 
 ## How to cite
 
-If you use this code or the exact values, please cite the archived release:
+If you use this code or the exact values, please cite the paper and the
+archived release:
 
 ```bibtex
+@misc{dosreis2026convergence,
+  author        = {dos Reis, Roberto},
+  title         = {When convergence tests mislead: Truncated simulations of the
+                   127-qubit kicked-{Ising} circuit graded against exact values
+                   through ten steps},
+  year          = {2026},
+  eprint        = {2612.39638},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
 @software{dosreis2026kickedising,
   author    = {dos Reis, Roberto},
   title     = {Exact reference values and truncated classical simulations of the
